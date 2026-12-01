@@ -1,0 +1,85 @@
+/*
+ * BOOMA design tokens — shared by the identity site (/index.html) and the app (/app/index.html).
+ * Variables only. No selectors other than :root, so this file is safe to load anywhere.
+ *
+ * Palette #252 "Urban Brutalism 02" — the four brand colours below use the exact hex values from the
+ * master brief (section 5). Everything under "Derived" is a UI helper, NOT a brand colour.
+ *
+ * Contrast ratios (WCAG 2.x relative luminance, computed — see tests/contrast.test.mjs):
+ *   white   on obsidian 18.42:1     amber   on obsidian 11.09:1     obsidian on amber 11.09:1
+ *   grey    on obsidian  3.53:1  -> large text and graphics only, NEVER small text
+ *   white   on grey      5.22:1     white   on amber     1.66:1  -> never put white text on amber
+ */
+:root {
+  color-scheme: dark;
+
+  /* ---- Brand palette #252 (exact values from the brief) ---- */
+  --booma-obsidian: #141414; /* background */
+  --booma-amber: #ffbc68; /* "Streetlight Amber": selected route + primary action (dark text on it) */
+  --booma-white: #ffffff; /* primary text */
+  --booma-grey: #696d71; /* "Urban Grey": secondary map elements, large text, borders that carry meaning */
+
+  /* ---- Derived UI neutrals (not brand colours) ---- */
+  --booma-surface: #1c1c1c; /* raised panels */
+  --booma-surface-2: #242424; /* inputs, hovered rows */
+  --booma-mist: #b4b8bc; /* secondary text: 9.23:1 on obsidian, 7.78:1 on surface-2 */
+  --booma-mist-dim: #9a9ea2; /* captions only: 6.83:1 on obsidian, 5.76:1 on surface-2 */
+  --booma-line: #4a4e52; /* decorative hairlines (2.2:1 — never the only cue for state) */
+  --booma-line-strong: #696d71; /* borders that carry meaning, e.g. inputs, unselected cards (3.53:1) */
+  --booma-street-major: #8a8e92; /* map: main roads (5.58:1 on obsidian) */
+
+  /* ---- Semantic state (reserved, always paired with an icon AND words) ---- */
+  --booma-warn: #ff7a6e; /* warning / caution. 7.25:1 on obsidian. Never amber, never colour alone */
+
+  /* ---- Typography stacks (no network fonts: named fonts apply when installed, else system fallbacks) ---- */
+  --font-display: 'Space Grotesk', 'Segoe UI Variable Display', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-arabic: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, 'Noto Sans Arabic', 'Geeza Pro', system-ui, sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Mono', 'SF Mono', Consolas, Menlo, monospace;
+
+  /* ---- Type scale (fluid, rem-based so user font-size settings are respected) ---- */
+  --text-xs: 0.8125rem; /* 13px: captions, tags */
+  --text-sm: 0.9375rem; /* 15px */
+  --text-md: 1rem; /* 16px: body */
+  --text-lg: 1.1875rem; /* 19px */
+  --text-xl: clamp(1.375rem, 1.1rem + 1vw, 1.75rem);
+  --text-2xl: clamp(1.75rem, 1.2rem + 2vw, 2.5rem);
+  --text-3xl: clamp(2.25rem, 1.3rem + 4vw, 4rem);
+  --text-display: clamp(3.25rem, 1.5rem + 9vw, 8rem);
+
+  /* ---- Space (4px base) ---- */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+  --space-9: 7rem;
+
+  /* ---- Shape: structured, squared, urban. Corners stay small — no soft wellness cards ---- */
+  --radius-1: 2px;
+  --radius-2: 4px;
+  --border-1: 1px;
+  --border-2: 2px;
+
+  /* ---- Interaction ---- */
+  --target-min: 2.75rem; /* 44px minimum touch/click target */
+  --focus-ring: 3px solid var(--booma-white);
+  --focus-offset: 3px;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --dur-fast: 120ms;
+  --dur-med: 240ms;
+
+  /* ---- Layout ---- */
+  --measure: 66ch;
+  --page-max: 76rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur-med: 0ms;
+  }
+}
