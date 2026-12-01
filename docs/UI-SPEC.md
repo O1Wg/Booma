@@ -73,8 +73,12 @@ routes without recommending one." Buttons: **Show routes** (primary), **Back**.
 - **Personalised state**: the recommended route gets a text badge "Matches your preferences" (+ icon) and a sentence
   at the top naming the route and why ("Quietest — Four extra minutes. Less main-road exposure."), followed by
   "You can choose any route." If `evaluation.insufficientEvidence`, say so plainly instead of recommending.
-- One card per route in `trip.routes` (radio group; ALL selectable regardless of recommendation; the recommended one
-  is pre-selected only in the personalised state, otherwise Fastest is pre-selected and no badge is shown).
+- One card per route in `trip.routes` (native radio group; ALL selectable regardless of recommendation).
+  **Neutral state: NO route is pre-selected** (equal footing — pre-selecting Fastest would quietly act as a
+  recommendation): the map draws every route in the unselected style, no card is highlighted, and "Walk this route" is
+  disabled/hidden with the hint "Choose a route to continue." **Personalised state:** the recommended route is
+  pre-selected (with its badge) until the user chooses another; a manual choice is kept when preferences change
+  (unless that route no longer exists), and never overridden.
   Card contents: role label + line-pattern swatch (solid / dashed / dotted); estimated time (`38 min`), `+4 min`
   vs Fastest (omit on Fastest), distance; headline sentence from the evaluation; indicator rows, **each with its
   status tag**: Main roads `83%` Street fact · Crowds meter+word Estimate · Noise meter+word Estimate · Greenery
