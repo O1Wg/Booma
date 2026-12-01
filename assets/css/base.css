@@ -67,7 +67,9 @@ a {
   text-underline-offset: 0.2em;
 }
 a:hover {
-  color: var(--booma-amber);
+  /* Not amber: amber is reserved for the selected route and the primary action. */
+  color: var(--booma-white);
+  text-decoration-thickness: 2px;
 }
 small,
 .text-sm {
@@ -157,7 +159,7 @@ kbd,
   color: var(--booma-obsidian); /* dark text on amber: 11.09:1. Never white on amber (1.66:1) */
 }
 .btn--primary:hover {
-  background: #ffcb8c;
+  background: var(--booma-amber-hover);
   color: var(--booma-obsidian);
 }
 .btn--secondary {
@@ -178,7 +180,8 @@ kbd,
   text-decoration-thickness: 1px;
 }
 .btn--quiet:hover {
-  color: var(--booma-amber);
+  color: var(--booma-white);
+  text-decoration-thickness: 2px;
 }
 .btn[disabled],
 .btn[aria-disabled='true'] {

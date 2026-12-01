@@ -27,6 +27,9 @@
   --booma-line: #4a4e52; /* decorative hairlines (2.2:1 — never the only cue for state) */
   --booma-line-strong: #696d71; /* borders that carry meaning, e.g. inputs, unselected cards (3.53:1) */
   --booma-street-major: #8a8e92; /* map: main roads (5.58:1 on obsidian) */
+  --booma-line-control: #8a8e92; /* borders of inputs/cards that carry state: 5.58:1 obsidian, 5.17:1 surface, 4.70:1 surface-2.
+                                    (Urban Grey itself is only 2.98:1 on surface-2, so do not outline surface-2 controls with it.) */
+  --booma-amber-hover: #ffcb8c; /* hover of the primary action only: 12.43:1 with obsidian text */
 
   /* ---- Semantic state (reserved, always paired with an icon AND words) ---- */
   --booma-warn: #ff7a6e; /* warning / caution. 7.25:1 on obsidian. Never amber, never colour alone */
