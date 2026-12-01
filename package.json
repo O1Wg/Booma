@@ -1,0 +1,14 @@
+{
+  "name": "booma",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Booma (بُومَة) — See beyond the route. A human-centred pedestrian navigation prototype for Riyadh. Hackathon MVP.",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "test": "node --test",
+    "build:data": "node scripts/build-graph.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
