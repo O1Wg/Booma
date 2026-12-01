@@ -27,14 +27,15 @@ assets/js/site.js          identity-site-only behaviour (progressive enhancement
 assets/img/                booma-mark.svg, booma-icon.svg, favicon.svg (+ variants)         [exist]
 app/index.html             Part 2 — the app
 app/css/app.css            app-only styles
-app/js/core/               pure logic: geo, graph, frontier search, roles, indicators, recommend, explain, engine
+app/js/core/               pure logic, no DOM: constants, geo, places, graph, frontier, indicators, roles, routes, explain, recommend, engine
 app/js/ui/                 DOM: map component, screens, router/state
 app/data/graph.js          GENERATED street graph (window.Booma.GRAPH_DATA + module.exports)
 data/source/overpass-cache.json   raw OpenStreetMap extract (ODbL), copied from the QuietMap build cache
 scripts/serve.mjs          zero-dependency static server (npm start)                         [exists]
-scripts/build-graph.mjs    graph builder: reads data/source/*, writes app/data/graph.js (npm run build:data)
-tests/                     node:test files (npm test)
-docs/                      brief, this file, DATA.md, VALIDATION.md, PITCH.md
+scripts/build-graph.mjs    graph builder: reads data/source/*, writes app/data/graph.js (npm run build:data; --check; --refresh)
+scripts/report-trips.mjs   prints the real numbers of every supported trip for human review and checks the canonical demo
+tests/                     node:test files (npm test): data*.test.mjs, engine*.test.mjs, ...
+docs/                      brief, this file, DATA.md, UI-SPEC.md, VALIDATION.md, PITCH.md
 ```
 
 ## 3. Evidence model (the heart of the product)
@@ -52,7 +53,7 @@ Rules:
 - Road type is a **proxy**. Crowd/noise levels are *simulated estimates derived from road class, speed/lanes where
   mapped, proximity to the metro station/zoo/hospital and mapped greenery*. They are shown as coarse levels
   (low / moderate / high) with a 5-step meter — **never** as decibels, head-counts, percentages-of-noise or scores.
-- Time is `round(distance / 75 m per min)`; it is an estimate (pace-dependent) and says so.
+- Time is `max(1, round(distance / 75 m per min))`, where distance is the mapped street length plus the two straight-line pin links; it is an estimate (pace-dependent) and says so.
 - "Main-road share" = share of the route's *mapped length* on OSM `highway=primary|secondary|trunk`. It is a street
   fact, and it is a proxy for exposure — not a measurement of noise or crowds. Never write "X% less noise".
 - Safety and accessibility are **never** shown as verified. Every route carries `safety: unknown` and
@@ -61,111 +62,158 @@ Rules:
 
 ## 4. Data pipeline (`scripts/build-graph.mjs`)
 
-Input: `data/source/overpass-cache.json` (3 cached Overpass responses: walkable ways, green areas, trees for bbox
-`24.6545,46.7200,24.6820,46.7500`, Al Malaz, Riyadh). Offline and deterministic; a `--refresh` flag may refetch.
-Output: `app/data/graph.js`.
+Input: `data/source/overpass-cache.json`, three cached Overpass responses (walkable ways, green areas, trees) for bbox
+`24.6545,46.7200,24.6820,46.7500`, Al Malaz, Riyadh, OSM base timestamp 2026-11-29. The cache keys are the exact query
+strings the old prototype sent, so the build is **offline and deterministic**: the same cache gives byte-identical output.
+`npm run build:data` rebuilds `app/data/graph.js`; `node scripts/build-graph.mjs --check` fails if the committed file is
+stale; `--refresh` may refetch from Overpass (never required; the snapshot date then moves; the tests exercise it only
+against a loopback stand-in server, never the real service).
 
-Derived from the QuietMap generator (`C:\Users\ahmed\OneDrive\Desktop\QuietMap\scripts\generate-graph.mjs`,
-read-only reference): walkable classes only; drops `foot=no|private`, `access=no|private` (unless `foot=yes`),
-parking aisles/driveways/drive-throughs, car tunnels; splits ways at junctions; keeps the largest connected
-component. Expected result for the existing snapshot: **2,475 junctions, 3,564 segments** — a different count is a
-bug or a deliberate, documented change.
+Rules (ported from the old generator, so the original demo reproduces): walkable highway classes only; drops
+`foot=no|private`, `access=no|private` (unless `foot=yes`), parking aisles, driveways, drive-throughs, car tunnels; splits
+ways at junctions; keeps the largest connected component. Result: **2,475 junctions, 3,564 segments, 274.7 km** (19 segments
+outside the main network dropped). When the builder was ported, every segment's length, class, noise, crowd and green was
+compared with the old prototype's generated graph and matched exactly (`tests/data.test.mjs` pins checksums of that result);
+only the park-name fact differs, because it now comes from OSM polygons alone (below).
 
-Facts and estimates are stored **separately** (different arrays / a clearly named `estimates` block), with
-`meta` recording source, ODbL licence, snapshot date, bbox, builder version and the estimate-model version.
-Per edge facts: endpoints, length (m), highway class, street name (ASCII only, else empty), named park polygon the
-edge mostly lies in, fraction inside mapped green polygons, mapped trees nearby, and — when present in the OSM
-tags — `maxspeed`, `lanes`, `surface`, `lit`, `sidewalk` (kept so the UI can show *coverage*: "lighting is mapped for 0% of
-this route" is honest; "no lighting" is not). Per edge estimates (build-time, documented formulas in the script header,
-same rule set as QuietMap so the original demo reproduces): `noise`, `crowd` (0–100, higher = more), `green` (0–100, higher = greener).
-
-Approximate green-area circles that QuietMap used where OSM has no polygon are **estimates**, not facts — keep them out
-of the fact fields.
+Output `app/data/graph.js` (about 230 KB; a classic script that sets `window.Booma.GRAPH_DATA` and `module.exports`):
+`meta` (source, ODbL, snapshot date, bbox, builder and estimate-model versions, counts), `facts` and `estimates`, kept in
+**separate structures**. Per segment, *facts*: endpoints, length (whole metres), OSM highway class, English/ASCII street
+name (else empty), OSM way id, the named park polygon it mostly lies in (OSM polygons only), the share of it inside mapped
+green polygons, mapped trees within 14 m (none in this extract) and, sparse and as raw OSM text, `maxspeed`, `lanes`,
+`surface`, `lit`, `sidewalk`. A segment without a tag is *unknown*, not "none": the engine reports how much of a route is
+mapped (coverage) and never reads absence as zero. Per segment, *estimates* (formulas in the script header, in
+`estimates.model` and in `DATA.md`; the old prototype's rule set): `noise`, `crowd`, `green` (0-100 integers).
+Approximate green circles, used where OSM has no polygon, feed the estimate formulas only and never a fact field.
+Overpass returns whole ways, so 167 of the 2,475 junctions (at most about 1.3 km out) lie outside the query box.
 
 ## 5. Engine (`app/js/core/*`, public surface `Booma.Engine`)
 
 ### 5.1 Public API
 
 ```js
-Booma.Engine.places                    // { all, origins, destinations, byId }
-Booma.Engine.planTrip(originId, destinationId)   // -> Trip (pure; memoised)
-Booma.Engine.evaluate(trip, prefs)               // -> Evaluation (pure)
-Booma.Engine.CONSTANTS                           // planning constants, §5.5
-Booma.Engine.STATUS                              // { fact:{label,blurb}, estimate:{...}, observed, unknown, unavailable }
+Booma.Engine.places                    // { all, origins, destinations, byId, district }
+Booma.Engine.planTrip(originId, destinationId)   // -> Trip (pure; memoised; deeply frozen: copy before sorting)
+Booma.Engine.evaluate(trip, prefs)               // -> Evaluation (pure; deeply frozen)
+Booma.Engine.CONSTANTS                           // planning constants, §5.5 (frozen)
+Booma.Engine.STATUS                              // { fact, estimate, observed, unknown, unavailable } each { id, label, blurb }
+Booma.Engine.SENTENCES                           // the mandatory sentences, §5.6
+Booma.Engine.PREFERENCES                         // [{ key, indicator, better, label }] the three independent preferences
+Booma.Engine.ROLES                               // ['fastest', 'balanced', 'quietest']
+Booma.Engine.getGraph()                          // decoded street network for the map (read-only); same as Booma.Graph.get()
+Booma.Engine.dataInfo()                          // { source, attribution, snapshotDate, bbox, versions, counts } for "Data & limits"
 ```
 
-`Place`: `{ id, name, kind, kindLabel, role: 'origin'|'destination', lat, lng, labelDir, demo? }`.
-Supported origin: `metro` (Al Malaz Metro Station). Destinations: `zoo` (Malaz Zoo, the demo journey), `kap`
-(King Abdullah Park), `kuwait` (Kuwait Roundabout Garden), `hospital` (Alam El Teb Hospital). Descriptions are
-neutral kind labels — **no** unverifiable blurbs (QuietMap's "shaded paths", "busier at weekends", "calm walk" claims are dropped).
+Also public: `Booma.Indicators.band(index)` / `.meterSteps(index)` (the bands the map layers use) and
+`Booma.Geo.pointAt(coords, cumM, d)` / `.nextStep(steps, d)` (a marker along a route for the simulated walk).
 
-`Trip` = `{ ok:true, originId, destinationId, from, to, routes: Route[], absent: Absent[], headline, model }`
-(or `{ ok:false, error:{ code, message } }`). `routes` are ordered Fastest → Balanced → Quietest and contain **only
-meaningfully distinct routes** — never a duplicate to reach three. `headline` is "Three routes. Your choice." **only**
-when three exist ("Two routes. Your choice." / "One route found." otherwise). `absent` explains each missing role
-(`no-distinct-route` | `not-meaningfully-quieter`) in plain words for the UI.
+`Place`: `{ id, name, kind, kindLabel, role: 'origin'|'destination', lat, lng, labelDir, demo? }`. Supported origin: `metro`
+(Al Malaz Metro Station). Destinations: `zoo` (Malaz Zoo, the demo journey), `kap` (King Abdullah Park), `kuwait` (Kuwait
+Roundabout Garden), `hospital` (Alam El Teb Hospital). `kindLabel` is a neutral label ("Zoo", "Park"); there are **no**
+descriptions, because the old prototype's blurbs ("shaded paths", "busier at weekends", "calm walk") were unverifiable.
 
-`Route` = `{ id, role, label, distanceM, durationMin, durationMinExact, extraMin, coords:[[lng,lat]…], accessLinks:{startM,endM},
-steps:[{at, type, name?, atM}], segments:[{i0,i1,cls,name,lengthM,noise,crowd,green,park}], edgeIds, indicators, eligible }`.
-`extraMin` = displayed minutes minus the Fastest route's displayed minutes (so numbers on screen add up).
-`coords` includes the short straight-line link from each pin to the nearest mapped junction (`accessLinks`); it is
-disclosed as "not a mapped path".
+`Trip` = `{ ok:true, originId, destinationId, from, to, routes: Route[], absent: Absent[], headline, model }`, or
+`{ ok:false, error:{ code, message } }` with `code` one of `unknown-place`, `same-place`, `unsupported-pair`, `too-close`,
+`no-path` (planTrip never throws for bad input). `routes` are ordered Fastest, Balanced, Quietest and contain **only meaningfully distinct
+routes**, never a duplicate to reach three. `headline` is "Three routes. Your choice." **only** when three exist ("Two
+routes. Your choice." / "One route found." otherwise). `absent` = `[{ role, label, code, message }]` explains each missing
+role in plain words (`code`: `no-distinct-route` | `not-meaningfully-quieter`). `model` = `{ search, detourCap, paceMPerMin,
+frontierSize, fastestMappedM, snapshotDate, source, estimateModelVersion }`.
 
-`Indicator` = `{ id, label, status, value|null, unit|null, level:'low'|'moderate'|'high'|null, steps:1..5|null,
-display, detail, source }`. Indicators on every route: `time`, `distance`, `mainRoad` (fact), `crowd`, `noise`,
-`greenery` (estimates), `shade` (unavailable), `safety`, `access` (unknown), `observed` (unknown: "No field
-observations yet"), plus `coverage` facts (surface / lighting / sidewalk mapped for N% of length).
+`Route` = `{ id, role, label, roleNote, originId, destinationId, headline, eligible,
+distanceM, mappedM, durationMin, durationMinExact, extraMin, extraM, overlapWithFastestPct,
+mainRoadPct, via, parks:[{name,lengthM}], coverage:{surfacePct,lightingPct,sidewalkPct}, byClass, minorPathPct, minorUnmappedPct,
+coords:[[lng,lat]…], cumM:[…], accessLinks:{startM,endM,totalM,note|null},
+steps:[{at, atM, type, name?}], segments:[{i0,i1,edgeId,cls,name,lengthM,noise,crowd,green,park}], edgeIds, nodeIds,
+stats:{noiseIndex,crowdIndex,greenIndex,stimulation,exposure}, indicators }`.
 
-`Evaluation` = `{ neutral, prefs, recommendedId|null, insufficientEvidence, message,
-perRoute: { [routeId]: { fit:'best'|'good'|'weak'|null, headline, bullets:[{text,status}], compromises:[string], dataNote } } }`.
+- `distanceM` = `mappedM` (sum of mapped segment lengths) + the two pin links, each rounded, so the parts add up.
+  `durationMin` = `max(1, round(distanceM / 75))` (an estimate); `extraMin` = displayed minutes minus the Fastest route's
+  displayed minutes (so numbers on screen add up); `extraM` likewise in metres.
+- `coords` runs from the origin pin to the destination pin and includes the short straight-line link from each pin to the
+  nearest mapped junction (`accessLinks`), disclosed as "not a mapped path". Anything before `segments[0].i0` or after the
+  last `segments[].i1` is a link. `cumM[i]` is the distance along `coords` at vertex `i` (it can differ from `distanceM` by a few metres).
+- `segments` has one entry per mapped segment, in order, indexing into `coords`; `noise`/`crowd`/`green` there are the 0-100
+  estimate indices for the map layers (never display the number; use `Booma.Indicators.band`). `steps` are turn
+  instructions ported from the old prototype (`at` = index in `coords`, `atM` = metres along, `type` = `left|right|slight-*|sharp-*|uturn`).
+- `via` is the named OSM park polygon the route spends at least 150 m and 20% of its length in, else null.
+- `stats` holds the unrounded route means (0-100 indices; mean stimulation 0..1; exposure in metre-points) for tests and
+  review. They are **not** for display.
 
-### 5.2 Route search
+`Indicator` = `{ id, label, status, value|null, unit|null, level:'low'|'moderate'|'high'|null, steps:1..5|null, better:
+'lower'|'higher'|null, display, detail, source }` (+ `parts` on `coverage`). Indicators on every route, in this order and with
+these statuses: `time` (estimate), `distance` (fact), `mainRoad` (fact), `crowd`, `noise`, `greenery` (estimates; `value` is
+an internal 0-100 index: **show `display`, `level` and `steps`, never the number**), `shade` (unavailable), `safety`,
+`access` (unknown, "Not verified"), `observed` (unknown, "None yet"), `coverage` (fact: surface / lighting / sidewalk mapped
+for N% of the route; unmapped is *unknown*, not absent). An estimate that cannot be computed becomes an `unknown`
+indicator with no value, never a zero.
 
-Exact **bi-criteria label-setting (Martins)** on (length, stimulation exposure), pruned at
-`length ≤ MAX_DETOUR × fastest`. Stimulation per edge = `(noise + crowd) / 200` (0..1; equal weight, greenery is a
-separate preference); exposure = Σ length × stimulation. This finds genuinely different intermediate routes that
-weighted-sum A* cannot (verified on the QuietMap graph: Metro→Zoo has no distinct Balanced under weight sweeps, but
-has several on the exact Pareto frontier).
+`Evaluation` = `{ neutral, prefs, selected, recommendedId|null, insufficientEvidence, reason, tied, message,
+perRoute: { [routeId]: { fit:'best'|'good'|'weak'|null, fitLabel, internalScore, headline, bullets:[{text,status}],
+compromises:[string], dataNote } } }`. `reason` is null | `no-preferences` | `single-route` | `no-evidence` | `no-difference` |
+`no-routes`. `message` is the sentence for the top of the compare screen ("Quietest — Four extra minutes. Less main-road
+exposure. You can choose any route."). `internalScore` is for tests; it is never shown.
 
-### 5.3 Role assignment (relative labels, not guarantees)
+### 5.2 Route search (`frontier.js`)
 
-- **Fastest**: minimum length (ties → lower exposure).
-- **Quietest**: frontier point minimising `exposure/exposure_fastest + length/length_fastest` (equal weight for
-  extra distance and stimulation). Must reduce mean stimulation by ≥ `MIN_STIMULATION_REDUCTION` **and** be
-  distinct from Fastest, else it is absent (`not-meaningfully-quieter`). *This rule reproduces the original demo
-  exactly for Metro→Zoo: 38 min / 83% main roads (Fastest) vs 42 min / 37% (Quietest).* The rule was chosen for
-  being parameter-free; it was then checked against that demo — say so in docs.
-- **Balanced**: frontier point strictly between Fastest and Quietest in length, distinct from both, closest to the
-  middle of the trade-off (normalised length/exposure plane). Absent (`no-distinct-route`) if none qualifies.
-- **Distinct** = shared edge length ≤ `DISTINCT_MAX_OVERLAP` (either direction) **and** differs from every other
-  displayed route by ≥ 8 points of main-road share or ≥ 1 exact minute.
-- The brief's Balanced numbers (40 min*, 58%*) are **placeholders**; Booma shows only what it computes.
+Exact **bi-criteria label-setting (Martins)** on (length, exposure), pruned at `length ≤ MAX_DETOUR × shortest`.
+Stimulation per metre = `noise + crowd` (each 0-100, equal weight; greenery is a separate preference); exposure = Σ length ×
+stimulation. Everything is an integer, so comparisons are exact and the output is deterministic. Two Dijkstra runs from the
+destination bound the search (remaining length against the cap, remaining exposure against the best exposure found). The result
+is the complete Pareto frontier (Metro to Zoo: 40 routes in a few milliseconds), tested against an independent naive implementation. A
+weighted-sum A* cannot return the in-between routes: for the demo pair every blend collapses onto Fastest or the old
+"peaceful" route, although the network holds several genuinely different intermediate routes.
 
-### 5.4 Preferences and recommendation
+### 5.3 Role assignment (`roles.js`; relative labels, not guarantees)
 
-`prefs = { avoidCrowds, avoidNoise, preferGreenery }` (booleans, independent). **None selected ⇒ `neutral: true`,
-`recommendedId: null`**, no "match" language anywhere. Otherwise, per selected preference compute each route's
-benefit in [0,1] *relative to the alternatives shown* (lower crowd/noise estimate, higher greenery estimate); a
-difference smaller than the meaningful-difference constant counts as "no meaningful difference". Score = mean
-benefit over preferences that have evidence. The highest score is recommended; scores within `TIE_BAND` are won by
-the **shorter** route. If no selected preference has evidence, or the best route is not better than the others,
-set `insufficientEvidence` and say so — do not guess. An `unknown`/`null` indicator contributes **zero** benefit and
-can never raise a score. The user can always pick any route.
+- **Fastest**: minimum length (ties go to lower exposure).
+- **Quietest**: among frontier routes that cut mean stimulation by at least `MIN_STIMULATION_REDUCTION` (relative, inclusive)
+  **and** are distinct from Fastest, the one minimising `exposure/exposure_fastest + length/length_fastest` (extra distance and
+  extra quiet weighed equally; parameter-free). If none qualifies it is absent (`not-meaningfully-quieter`), so that message is
+  literally true within the detour cap. *The rule was chosen for being parameter-free and then checked against the original demo,
+  which it reproduces from the street data: Metro to Zoo 38 min / 83% main roads (Fastest) against 42 min / 37% (Quietest).*
+- **Balanced**: a frontier route strictly between Fastest and Quietest in length, distinct from both, nearest (Euclidean) to the
+  middle of the trade-off in the plane where x = share of the extra distance and y = share of the exposure cut (Fastest is
+  (0,0), Quietest (1,1)); closer-to-start routes win ties. Absent (`no-distinct-route`) if none qualifies, or if there is no Quietest.
+- **Distinct** = neither route shares more than `DISTINCT_MAX_OVERLAP` (85%) of its mapped length with the other **and** they differ
+  by at least 8 points of main-road share or one exact minute (75 m).
+- The brief's Balanced numbers (40 min*, 58%*) are **placeholders**; Booma shows only what it computes. (For the demo trip
+  the computed Balanced happens to be 40 min and 60%; nothing was tuned toward the placeholder.)
 
-### 5.5 Constants (planning decisions, not measured facts)
+### 5.4 Preferences and recommendation (`recommend.js`)
+
+`prefs = { avoidCrowds, avoidNoise, preferGreenery }`: three independent booleans (only `true` selects). **None selected ⇒
+`neutral: true`, `recommendedId: null`**, no "match" language anywhere; the bullets then describe all three estimates. Otherwise,
+per selected preference each route's benefit is in [0,1] *relative to the routes shown*: the best estimate scores 1 and the
+worst 0 (lower is better for crowd and noise, higher for greenery). If the best-to-worst spread is below `MEANINGFUL_DIFF`
+(6 index points) or fewer than two routes have a usable value, that preference has **no evidence**, is not used to rank, and
+its bullets say "about the same". score = mean benefit over the preferences with evidence. An `unknown`, null or
+non-estimate indicator contributes **zero** and can never raise a score. Scores within `TIE_BAND` of the top are a tie and
+the **shorter** route is recommended (`tied: true`, and the message says so). When nothing can honestly be concluded,
+`insufficientEvidence` is true and `recommendedId` null, with `reason` `single-route`, `no-evidence` (unknown, or only one
+value) or `no-difference` (spread too small, or every route scores about the same). The user can always pick any route.
+`fit` is `best` within the tie band of the top, `good` from `FIT_GOOD_FROM`, otherwise `weak`.
+
+### 5.5 Constants (planning decisions, not measured facts; all in `constants.js`, each with its reason, pinned by tests)
 
 `WALK_M_PER_MIN = 75` (4.5 km/h) · `MAX_DETOUR = 1.30` · `MAIN_ROAD_CLASSES = primary, secondary, trunk` ·
-`MIN_STIMULATION_REDUCTION = 0.10` · `DISTINCT_MAX_OVERLAP = 0.85` · band edges for levels (index < 35 low,
-35–59 moderate, ≥ 60 high; meter steps = round(index/20) clamped 1..5) · `TIE_BAND` · meaningful-difference
-thresholds. All live in one exported object, with a comment saying why, and are covered by tests.
+`MINOR_PATH_CLASSES = service, footway, path, track, pedestrian, cycleway, corridor` · `STIMULATION_UNITS_MAX = 200` ·
+`MIN_STIMULATION_REDUCTION = 0.10` · `DISTINCT_MAX_OVERLAP = 0.85`, `DISTINCT_MIN_MAIN_ROAD_POINTS = 8`,
+`DISTINCT_MIN_EXACT_MINUTES = 1` · bands (index < 35 low, 35-59 moderate, ≥ 60 high; meter steps = round(index/20) clamped
+1..5) · `TIE_BAND = 0.05` · `MEANINGFUL_DIFF = 6` index points per estimate · `FIT_GOOD_FROM = 0.5` ·
+`MEANINGFUL_MAIN_ROAD_POINTS = 8` · `MINOR_PATH_NOTE_MIN_PCT = 10` · `ACCESS_LINK_NOTE_MIN_M = 5` · `PARK_VIA_MIN_M = 150`,
+`PARK_VIA_MIN_SHARE = 0.2` · the turn-instruction thresholds (`TURN`).
 
-### 5.6 Mandatory sentences (use verbatim or very close)
+### 5.6 Mandatory sentences (verbatim; `Booma.Engine.SENTENCES`)
 
-- Safety/access: "Not verified. Booma leaves out segments that OpenStreetMap marks as no-foot or private. It has no data
-  on pavements, crossings, lighting, kerbs or traffic, so it cannot say a route is safe or step-free."
-- Crowd/noise: "Estimated from road type and nearby busy places. Not measured."
-- Quietest: "Lowest estimated stimulation among the routes shown — not a guarantee."
-- Access links: "Includes about N m of straight-line link between the pin and the nearest mapped street (not a mapped path)."
+- Safety/access (`indicators.safety.detail`, `.access.detail`): "Not verified. Booma leaves out segments that OpenStreetMap
+  marks as no-foot or private. It has no data on pavements, crossings, lighting, kerbs or traffic, so it cannot say a route is
+  safe or step-free."
+- Crowd/noise (`indicators.crowd.detail`, `.noise.detail`): "Estimated from road type and nearby busy places. Not measured."
+- Quietest (`route.roleNote`): "Lowest estimated stimulation among the routes shown — not a guarantee."
+- Access links (`route.accessLinks.note`, when the links total at least 5 m): "Includes about N m of straight-line link between
+  the pin and the nearest mapped street (not a mapped path)."
+- Every evaluation's `dataNote` begins "Crowd and noise are simulated estimates from road type and nearby busy places, not measurements."
 
 ## 6. UI contract (summary — details belong to the UI code)
 
@@ -201,19 +249,42 @@ UMD-lite module pattern (browser global + Node `require`):
 ;(function (root) {
   'use strict'
   var Booma = (root.Booma = root.Booma || {})
-  var Geo = typeof module === 'object' && module.exports ? require('./geo.js') : Booma.Geo   // dependencies
+  var isNode = typeof module === 'object' && module.exports
+  var Geo = isNode ? require('./geo.js') : Booma.Geo   // dependencies
+  if (!Geo) throw new Error('Booma.Geo is missing: load js/core/geo.js before thing.js')   // fail loudly, name the file
   // ... implementation ...
   var api = { /* public */ }
   Booma.Thing = api
-  if (typeof module === 'object' && module.exports) module.exports = api
+  if (isNode) module.exports = api
 })(typeof globalThis !== 'undefined' ? globalThis : this)
 ```
 
 - No `import`/`export`, no `fetch`, no external URL in any `src`/`href`/`url()` that loads a resource.
+- Core code (`app/js/core/*`) is pure: no DOM, no clock (`Date`), no `Math.random`, no network, no storage, no timers. A test scans for it.
 - `package.json` has no `"type"` field (CommonJS). Test and script files use `.mjs`.
 - Relative paths only. Pages must work from `file://`.
 - Tests: `node --test` (Node's built-in runner). No test dependencies.
 - Agents/automation do **not** run `git commit`; the maintainer commits per concern.
+
+### Browser load order
+
+Classic scripts, paths relative to `app/index.html`, in this order (a module whose dependency has not loaded throws an
+error naming the missing file; `tests/engine-umd.test.mjs` loads exactly this list in a simulated browser global):
+
+```
+data/graph.js
+js/core/constants.js
+js/core/geo.js
+js/core/places.js
+js/core/graph.js
+js/core/frontier.js
+js/core/indicators.js
+js/core/roles.js
+js/core/routes.js
+js/core/explain.js
+js/core/recommend.js
+js/core/engine.js
+```
 
 ## 9. Verification checklist (see also the brief §6 and §9)
 
