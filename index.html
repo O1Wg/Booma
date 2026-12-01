@@ -1,0 +1,996 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Booma — Identity</title>
+  <meta name="description" content="The Booma identity: name, owl mark, colour, type, voice and rules for a human-centred pedestrian navigation prototype.">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#141414">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/site.css">
+  <script src="assets/js/site.js" defer></script>
+</head>
+<body id="top">
+
+  <!-- Owl mark in two cuts, drawn once and reused through <use>. currentColor keeps it a one-colour mark. -->
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="owl-mark" viewBox="0 0 64 64">
+      <path fill="currentColor" fill-rule="evenodd" d="M32 5C46.88 5 56 15.8 56 33.08C56 49.28 46.88 59 32 59C17.12 59 8 49.28 8 33.08C8 15.8 17.12 5 32 5ZM14.2 28a7.8 7.8 0 1 0 15.6 0a7.8 7.8 0 1 0-15.6 0ZM34.2 28a7.8 7.8 0 1 0 15.6 0a7.8 7.8 0 1 0-15.6 0ZM18.3 28a3.7 3.7 0 1 0 7.4 0a3.7 3.7 0 1 0-7.4 0ZM38.3 28a3.7 3.7 0 1 0 7.4 0a3.7 3.7 0 1 0-7.4 0ZM32 31L34.7 35.8L32 41L29.3 35.8Z"/>
+    </symbol>
+    <symbol id="owl-icon" viewBox="0 0 64 64">
+      <path fill="currentColor" fill-rule="evenodd" d="M32 5C46.88 5 56 15.8 56 33.08C56 49.28 46.88 59 32 59C17.12 59 8 49.28 8 33.08C8 15.8 17.12 5 32 5ZM13.2 27.5a8.8 8.8 0 1 0 17.6 0a8.8 8.8 0 1 0-17.6 0ZM33.2 27.5a8.8 8.8 0 1 0 17.6 0a8.8 8.8 0 1 0-17.6 0ZM18.2 27.5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0ZM38.2 27.5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0ZM32 32L35.4 38L32 44L28.6 38Z"/>
+    </symbol>
+  </svg>
+
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container site-header__bar">
+      <a class="brand" href="#start" aria-label="Booma, start of page">
+        <svg class="brand__mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="#owl-icon"/></svg>
+        <span class="brand__word">Booma</span>
+      </a>
+      <nav class="site-nav" aria-label="Identity sections">
+        <ul class="site-nav__list">
+          <li><a href="#story">Story</a></li>
+          <li><a href="#logo">Logo</a></li>
+          <li><a href="#colour">Colour</a></li>
+          <li><a href="#type">Type</a></li>
+          <li><a href="#voice">Voice</a></li>
+          <li><a href="#rules">Rules</a></li>
+          <li class="site-nav__app"><a class="btn btn--primary" href="app/index.html">Open the app</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <!-- 01 START ================================================================================ -->
+    <section id="start" class="hero" aria-labelledby="hero-title">
+      <div class="container hero__grid">
+        <div class="hero__copy">
+          <p class="eyebrow">Identity system</p>
+          <h1 id="hero-title" class="wordmark">
+            <span class="wordmark__latin">Booma</span>
+            <span class="wordmark__ar" lang="ar" dir="rtl">بُومَة</span>
+          </h1>
+          <p class="tagline">
+            <span class="tagline__en">See beyond the route.</span>
+            <span class="tagline__ar" lang="ar" dir="rtl">للطرق أسرار.</span>
+          </p>
+          <p class="hero__desc">Booma is a pedestrian navigation application that explains environmental differences between routes, giving people the freedom to choose how they experience their city.</p>
+          <p class="hero__cta">
+            <a class="btn btn--primary" href="app/index.html">Open the app</a>
+            <a class="btn btn--secondary" href="#story">Read the identity</a>
+          </p>
+        </div>
+
+        <figure class="hero__figure">
+          <svg class="map" viewBox="0 0 480 576" role="img" aria-labelledby="hero-map-title">
+            <title id="hero-map-title">Illustrative street map. An amber route, with a dashed and a dotted alternative, runs from a start ring to an owl pin. Not a real place.</title>
+            <defs>
+              <pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <path class="map__hatch" d="M0 0V9"/>
+              </pattern>
+            </defs>
+            <rect class="map__park" x="240" y="288" width="96" height="96" fill="url(#hatch)"/>
+            <path class="map__minor" d="M48 0V192M48 288V576M96 96V576M144 48V144M144 240V480M144 528V576M240 0V432M240 528V576M288 0V288M288 384V480M288 528V576M336 48V576M384 0V432M384 480V576M432 0V288M432 384V576M96 48H480M48 96H480M0 144H288M384 144H480M144 192H480M48 240H480M0 288H384M0 336H240M336 336H480M0 432H48M144 432H336M384 432H432M96 480H480M0 528H336M432 528H480"/>
+            <path class="map__major" d="M192 0V576M0 384H480"/>
+            <path class="map__tick" d="M48 0v8M96 0v8M144 0v8M192 0v8M240 0v8M288 0v8M336 0v8M384 0v8M432 0v8M0 48h8M0 96h8M0 144h8M0 192h8M0 240h8M0 288h8M0 336h8M0 384h8M0 432h8M0 480h8M0 528h8"/>
+            <path class="map__casing map__casing--alt" d="M96 480L96 528L336 528L336 240L432 240L432 96L384 96M96 480L192 480L192 384L384 384L384 96"/>
+            <path class="map__alt map__alt--dot" d="M96 480L96 528L336 528L336 240L432 240L432 96L384 96"/>
+            <path class="map__alt map__alt--dash" d="M96 480L192 480L192 384L384 384L384 96"/>
+            <path class="map__casing" d="M96 480L96 288L240 288L240 192L336 192L336 96L384 96"/>
+            <path class="map__route" d="M96 480L96 288L240 288L240 192L336 192L336 96L384 96"/>
+            <circle class="map__origin" cx="96" cy="480" r="10"/>
+            <g transform="translate(384 96)">
+              <path class="map__pin" d="M0 0L-16.7 -19.8A22 22 0 1 1 16.7 -19.8Z"/>
+              <use class="map__pin-owl" href="#owl-mark" x="-17.8" y="-51.8" width="35.6" height="35.6"/>
+            </g>
+          </svg>
+          <figcaption>Illustration, not a real map. Amber is the selected route. The other two keep their own line pattern.</figcaption>
+        </figure>
+      </div>
+
+      <div class="container">
+        <dl class="specstrip">
+          <div><dt>Product</dt><dd>Human-centred pedestrian navigation</dd></div>
+          <div><dt>Starting market</dt><dd>Riyadh, Saudi Arabia</dd></div>
+          <div><dt>Personality</dt><dd>The Silent Observer</dd></div>
+          <div><dt>Stage</dt><dd>Hackathon prototype</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- 02 STORY ================================================================================= -->
+    <section id="story" class="section" aria-labelledby="story-title">
+      <div class="container">
+        <header class="section__head">
+          <p class="section__num"><span class="section__no" aria-hidden="true">02</span><span class="eyebrow">Story</span></p>
+          <div class="section__main">
+            <h2 id="story-title" class="section__title">The Silent Observer</h2>
+            <p class="lede">Mysterious, observant, intelligent. Booma does not shout directions. It notices what ordinary maps overlook, then says plainly what it knows, what it estimates and what it cannot know.</p>
+          </div>
+        </header>
+
+        <div class="block">
+          <h3 class="block__label"><span class="block__index" aria-hidden="true">02.1</span><span class="block__title">Why an owl</span></h3>
+          <div class="block__body">
+            <p class="prose">An owl is an observant guide. It watches before it moves and leaves the choice to you. That is the job here: notice what ordinary maps overlook, such as the kind of street a route runs along and not only how long it takes, and explain the difference.</p>
+            <ul class="trio">
+              <li class="card">
+                <h4 class="card__title">Observant</h4>
+                <p>Conventional walking navigation tends to put time and distance first. Booma also shows how routes differ in their surroundings, and labels every estimate.</p>
+              </li>
+              <li class="card">
+                <h4 class="card__title">Explaining</h4>
+                <p>The signature feature is explainable route recommendations. Personalisation supports the explanation. It does not replace the user’s judgement.</p>
+              </li>
+              <li class="card">
+                <h4 class="card__title">Free</h4>
+                <p>The primary design principle is personal freedom. Recommend, explain, never force.</p>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="block">
+          <h3 class="block__label"><span class="block__index" aria-hidden="true">02.2</span><span class="block__title">Core philosophy</span></h3>
+          <div class="block__body">
+            <p class="statement">The fastest route is not necessarily the right route.</p>
+            <p class="statement statement--second">Recommend, explain, never force.</p>
+            <p class="prose">Every route can be chosen, whatever Booma recommends.</p>
+          </div>
+        </div>
+
+        <div class="block">
+          <h3 class="block__label"><span class="block__index" aria-hidden="true">02.3</span><span class="block__title">What Booma is not</span></h3>
+          <div class="block__body">
+            <ul class="not-list">
+              <li><span class="ico ico--cross-plain" aria-hidden="true"></span>Not a meditation app.</li>
+              <li><span class="ico ico--cross-plain" aria-hidden="true"></span>Not mental-health treatment.</li>
+              <li><span class="ico ico--cross-plain" aria-hidden="true"></span>Not a proven replacement for conventional maps.</li>
+            </ul>
+            <p class="prose">Booma is an urban navigation product for people on foot. The prototype is not suitable for real-world turn-by-turn reliance.</p>
+          </div>
+        </div>
+
+        <div class="block">
+          <h3 class="block__label"><span class="block__index" aria-hidden="true">02.4</span><span class="block__title">Rooted here, adaptable elsewhere</span></h3>
+          <div class="block__body">
+            <p class="prose">Booma starts in Riyadh, Saudi Arabia, with an Arabic name, <span lang="ar" dir="rtl">بُومَة</span>, and a tagline in both languages. Each city’s environmental priorities may differ, so the idea is locally rooted and globally adaptable.</p>
+            <p class="prose">Arabic appears in the brand now. An Arabic, right-to-left interface comes later.</p>
+          </div>
+        </div>
+
+        <div class="block">
+          <h3 class="block__label"><span class="block__index" aria-hidden="true">02.5</span><span class="block__title">Why the name changed</span></h3>
+          <div class="block__body">
+            <p class="prose">The previous name, QuietMap, felt generic. Sage, leaves, soft language and serif type signalled wellness, not urban mobility. Booma should feel like an intelligent map, not a relaxation product.</p>
+            <div class="table-wrap">
+              <table class="table">
+                <caption class="sr-only">Previous identity compared with the Booma identity</caption>
+                <thead>
+                  <tr><th scope="col"><span class="sr-only">Aspect</span></th><th scope="col">Previous identity</th><th scope="col">Booma identity</th></tr>
+                </thead>
+                <tbody>
+                  <tr><th scope="row">Colour</th><td>Sage and leaf motifs</td><td>Obsidian, amber, white and grey</td></tr>
+                  <tr><th scope="row">Type</th><td>Serif styling</td><td>Space Grotesk headings, a readable sans for body text</td></tr>
+                  <tr><th scope="row">Language</th><td>Soft</td><td>Short, observant, direct</td></tr>
+                  <tr><th scope="row">Reads as</th><td>Wellness</td><td>An intelligent map</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="block">
+          <h3 class="block__label"><span class="block__index" aria-hidden="true">02.6</span><span class="block__title">What has not been validated</span></h3>
+          <div class="block__body">
+            <!-- Update these rows when real observations or user tests exist. Do not edit them to sound better. -->
+            <ul class="status-list">
+              <li><span class="tag tag--unknown">Unvalidated</span><div><p class="status-list__name">Demand</p><p>The problem is plausible and may matter to sensory-sensitive pedestrians. Demand has not been shown.</p></div></li>
+              <li><span class="tag tag--unknown">Unvalidated</span><div><p class="status-list__name">Comfort benefit</p><p>There is no evidence yet that a route with less main-road exposure feels more comfortable.</p></div></li>
+              <li><span class="tag tag--unknown">Not cleared</span><div><p class="status-list__name">Name, tagline and logo</p><p>Not legally cleared and not user-tested. Name, trademark and domain availability are open.</p></div></li>
+              <li><span class="tag tag--unknown">Direction</span><div><p class="status-list__name">Owl mark</p><p>A direction asset, not the final owl.</p></div></li>
+              <li><span class="tag tag--unknown">Pending</span><div><p class="status-list__name">Field observations and user tests</p><p>None collected yet. Validation is pending.</p></div></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 LOGO ================================================================================== -->
+    <section id="logo" class="section" aria-labelledby="logo-title">
+      <div class="container">
+        <header class="section__head">
+          <p class="section__num"><span class="section__no" aria-hidden="true">03</span><span class="eyebrow">Logo</span></p>
+          <div class="section__main">
+            <h2 id="logo-title" class="section__title">A geometric owl</h2>
+            <p class="lede">A minimal geometric owl: a rounded silhouette, balanced eyes and one small beak. It has to read in one colour and at app-icon size. What you see here is a direction asset, not the final owl.</p>
+          </div>
+        </header>
+
+        <div class="block">
+          <h3 class="block__label"><span class="block__index" aria-hidden="true">03.1</span><span class="block__title">The mark</span></h3>
+          <div class="block__body split">
+            <figure class="figure">
+              <div class="mark-panel">
+                <svg class="mark-panel__mark" viewBox="0 0 64 64" role="img" aria-label="Booma owl mark, amber on obsidian"><use href="#owl-mark"/></svg>
+              </div>
+              <figcaption class="figure__cap"><code>assets/img/booma-mark.svg</code> · amber on obsidian</figcaption>
+            </figure>
+            <div class="prose-stack">
+              <p class="prose">A rounded egg silhouette, two ring eyes with centred pupils and one small diamond beak. No ears, no wings.</p>
+              <p class="prose">The eyes and beak are true cut-outs, so whatever sits behind the mark, a map included, shows through. One colour, always.</p>
+              <p class="notice"><span class="tag tag--unknown">Direction asset</span><span>The earlier sketches and this mark are direction references, not the final owl. The final asset is still to be decided.</span></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="block">
+          <h3 class="block__label"><span class="block__index" aria-hidden="true">03.2</span><span class="block__title">Construction</span></h3>
+          <div class="block__body split">
+            <figure class="figure">
+              <svg class="diagram" viewBox="-14 -14 92 90" role="img" aria-labelledby="cx-title cx-desc">
+                <title id="cx-title">Construction of the owl mark</title>
+                <desc id="cx-desc">The mark on a 64 by 64 grid in steps of 8. The silhouette is 48 wide and 54 tall. Two eye rings of diameter 15.6 have centres 20 apart, each with a centred pupil of diameter 7.4. A diamond beak, 5.4 wide and 10 tall, sits on the centre line between the eyes.</desc>
+                <path class="dg-grid" d="M0 0H64V64H0ZM8 0V64M16 0V64M24 0V64M32 0V64M40 0V64M48 0V64M56 0V64M0 8H64M0 16H64M0 24H64M0 32H64M0 40H64M0 48H64M0 56H64"/>
+                <use class="dg-fill" href="#owl-mark" width="64" height="64"/>
+                <path class="dg-axis" d="M32 -4V68M-4 28H68"/>
+                <path class="dg-line" d="M32 5C46.88 5 56 15.8 56 33.08C56 49.28 46.88 59 32 59C17.12 59 8 49.28 8 33.08C8 15.8 17.12 5 32 5Z"/>
+                <circle class="dg-line" cx="22" cy="28" r="7.8"/>
+                <circle class="dg-line" cx="42" cy="28" r="7.8"/>
+                <circle class="dg-line dg-line--thin" cx="22" cy="28" r="3.7"/>
+                <circle class="dg-line dg-line--thin" cx="42" cy="28" r="3.7"/>
+                <path class="dg-line" d="M32 31L34.7 35.8L32 41L29.3 35.8Z"/>
+                <path class="dg-dim" d="M8 -6H56M8 -8.5V-3.5M56 -8.5V-3.5M-6 5V59M-8.5 5H-3.5M-8.5 59H-3.5M14.2 40H29.8M14.2 38.5V41.5M29.8 38.5V41.5"/>
+                <text class="dg-text" x="32" y="-8.6" text-anchor="middle">48</text>
+                <text class="dg-text" x="-9" y="34" text-anchor="end">54</text>
+                <text class="dg-text" x="22" y="45" text-anchor="middle">15.6</text>
+                <path class="dg-leader" d="M67.4 12L49.6 12.6M67.4 24L47.5 22.5M67.4 34L44.9 30.4M67.4 46L34.9 36.4"/>
+                <g class="dg-callout">
+                  <rect x="67.4" y="9.4" width="5.2" height="5.2"/><text x="70" y="13.2" text-anchor="middle">1</text>
+                  <rect x="67.4" y="21.4" width="5.2" height="5.2"/><text x="70" y="25.2" text-anchor="middle">2</text>
+                  <rect x="67.4" y="31.4" width="5.2" height="5.2"/><text x="70" y="35.2" text-anchor="middle">3</text>
+                  <rect x="67.4" y="43.4" width="5.2" height="5.2"/><text x="70" y="47.2" text-anchor="middle">4</text>
+                </g>
+              </svg>
+              <figcaption class="figure__cap">64 × 64 grid, steps of 8. Measurements are read from <code>booma-mark.svg</code>.</figcaption>
+            </figure>
+            <ol class="legend-list">
+              <li><strong>Silhouette.</strong> A rounded egg, 48 wide by 54 tall, slightly fuller below the eyes. No ears, no wings.</li>
+              <li><strong>Eye rings.</strong> Two rings, 15.6 across, centres 20 apart. Cut out of the silhouette.</li>
+              <li><strong>Pupils.</strong> Solid, 7.4 across, centred in each ring. They look straight ahead.</li>
+              <li><strong>Beak.</strong> One diamond, 5.4 wide by 10 tall, cut out on the centre line.</li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="block">
+          <h3 class="block__label"><span class="block__index" aria-hidden="true">03.3</span><span class="block__title">Colourways</span></h3>
+          <div class="block__body">
+            <p class="prose">Four colourways, always one colour on one background. Each tile also shows the icon cut at 32 and 16 px.</p>
+            <ul class="tiles">
+              <li class="tile">
+                <div class="tile__art" style="--tile-bg: var(--booma-obsidian)">
+                  <img src="assets/img/booma-mark.svg" width="96" height="96" alt="Owl mark in amber on obsidian">
+                  <span class="tile__small"><img src="assets/img/booma-icon.svg" width="32" height="32" alt=""><img src="assets/img/booma-icon.svg" width="16" height="16" alt=""></span>
+                </div>
+                <div class="tile__cap">
+                  <p class="tile__name">Amber on obsidian</p>
+                  <p class="tile__use">Primary. The default on every dark screen.</p>
+                  <a href="assets/img/booma-mark.svg"><code>booma-mark.svg</code></a>
+                </div>
+              </li>
+              <li class="tile">
+                <div class="tile__art" style="--tile-bg: var(--booma-obsidian)">
+                  <img src="assets/img/booma-mark-white.svg" width="96" height="96" alt="Owl mark in white on obsidian">
+                  <span class="tile__small"><img src="assets/img/booma-icon-white.svg" width="32" height="32" alt=""><img src="assets/img/booma-icon-white.svg" width="16" height="16" alt=""></span>
+                </div>
+                <div class="tile__cap">
+                  <p class="tile__name">White on obsidian</p>
+                  <p class="tile__use">When amber is already working on the screen, as a selected route or an action.</p>
+                  <a href="assets/img/booma-mark-white.svg"><code>booma-mark-white.svg</code></a>
+                </div>
+              </li>
+              <li class="tile">
+                <div class="tile__art" style="--tile-bg: var(--booma-amber)">
+                  <img src="assets/img/booma-mark-obsidian.svg" width="96" height="96" alt="Owl mark in obsidian on amber">
+                  <span class="tile__small"><img src="assets/img/booma-icon-obsidian.svg" width="32" height="32" alt=""><img src="assets/img/booma-icon-obsidian.svg" width="16" height="16" alt=""></span>
+                </div>
+                <div class="tile__cap">
+                  <p class="tile__name">Obsidian on amber</p>
+                  <p class="tile__use">Small tiles only: app icon, map pin, stamp.</p>
+                  <a href="assets/img/booma-mark-obsidian.svg"><code>booma-mark-obsidian.svg</code></a>
+                </div>
+              </li>
+              <li class="tile">
+                <div class="tile__art" style="--tile-bg: var(--booma-white)">
+                  <img src="assets/img/booma-mark-obsidian.svg" width="96" height="96" alt="Owl mark in obsidian on white">
+                  <span class="tile__small"><img src="assets/img/booma-icon-obsidian.svg" width="32" height="32" alt=""><img src="assets/img/booma-icon-obsidian.svg" width="16" height="16" alt=""></span>
+                </div>
+                <div class="tile__cap">
+                  <p class="tile__name">Obsidian on white</p>
+                  <p class="tile__use">Print and light paper only. Not for the app.</p>
+                  <a href="assets/img/booma-mark-obsidian.svg"><code>booma-mark-obsidian.svg</code></a>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="block">
+          <h3 class="block__label"><span class="block__index" aria-hidden="true">03.4</span><span class="block__title">Real sizes</span></h3>
+          <div class="block__body">
+            <p class="prose">Shown at true pixel size, not scaled. From 16 to 32 px use the small-size icon cut: heavier eye rings with a visible pupil, a bolder beak, the same silhouette. From 48 px use the full mark.</p>
+            <ul class="sizes">
+              <li><img src="assets/img/booma-icon.svg" width="16" height="16" alt=""><span class="mono-cap">16 px<br>icon cut</span></li>
+              <li><img src="assets/img/booma-icon.svg" width="24" height="24" alt=""><span class="mono-cap">24 px<br>icon cut</span></li>
+              <li><img src="assets/img/booma-icon.svg" width="32" height="32" alt=""><span class="mono-cap">32 px<br>icon cut</span></li>
+              <li><img src="assets/img/booma-mark.svg" width="48" height="48" alt=""><span class="mono-cap">48 px<br>full mark</span></li>
+              <li><img src="assets/img/booma-mark.svg" width="64" height="64" alt=""><span class="mono-cap">64 px<br>full mark</span></li>
+              <li><img src="assets/img/booma-mark.svg" width="128" height="128" alt=""><span class="mono-cap">128 px<br>full mark</span></li>
+            </ul>
+            <div class="favicon-row">
+              <img src="assets/img/favicon.svg" width="32" height="32" alt="">
+              <p class="prose"><code>favicon.svg</code> is the tab icon: the icon cut, amber on an obsidian tile.</p>
+            </div>
+            <p class="notice"><span class="tag tag--unknown">Checked by eye</span><span>Legibility was judged by eye on browser-rendered 16, 20, 24 and 32 px versions. It has not been tested with people. An earlier cut without pupils read as a skull at these sizes and was dropped, so the final asset should still be tried at these sizes first.</span></p>
+          </div>
+        </div>
+
+        <div class="block">
+          <h3 class="block__label"><span class="block__index" aria-hidden="true">03.5</span><span class="block__title">Lockups</span></h3>
+          <div class="block__body">
+            <p class="prose">The wordmark is BOOMA in the display stack, bold and tracked wide. The Arabic name sits beside or below it in the Arabic stack, never tracked. Lockups are set as text, not drawn, so they follow the font stacks in the Type section.</p>
+            <div class="lockups">
+              <div class="lockup-panel">
+                <div class="lockup lockup--horizontal" role="img" aria-label="Horizontal lockup: owl mark, BOOMA, بُومَة">
+                  <svg class="lockup__mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="#owl-mark"/></svg>
+                  <span class="lockup__latin" aria-hidden="true">Booma</span>
+                  <span class="lockup__rule" aria-hidden="true"></span>
+                  <span class="lockup__ar" lang="ar" dir="rtl" aria-hidden="true">بُومَة</span>
+                </div>
+                <p class="figure__cap">Horizontal. Use when width is generous.</p>
+              </div>
+              <div class="lockup-panel">
+                <div class="lockup lockup--stacked" role="img" aria-label="Stacked lockup: owl mark above BOOMA above بُومَة">
+                  <svg class="lockup__mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="#owl-mark"/></svg>
+                  <span class="lockup__latin" aria-hidden="true">Booma</span>
+                  <span class="lockup__ar" lang="ar" dir="rtl" aria-hidden="true">بُومَة</span>
+                </div>
+                <p class="figure__cap">Stacked. Use for square and narrow spaces.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="block">
+          <h3 class="block__label"><span class="block__index" aria-hidden="true">03.6</span><span class="block__title">Clear space and minimum size</span></h3>
+          <div class="block__body split">
+            <figure class="figure">
+              <svg class="diagram diagram--clear" viewBox="-14 -16 92 96" role="img" aria-labelledby="cs-title cs-desc">
+                <title id="cs-title">Clear space around the owl mark</title>
+                <desc id="cs-desc">The mark with a dashed boundary one eye diameter, called x, away from the silhouette on all four sides.</desc>
+                <rect class="cs-zone" x="-7.6" y="-10.6" width="79.2" height="85.2"/>
+                <rect class="cs-box" x="8" y="5" width="48" height="54"/>
+                <use class="cs-mark" href="#owl-mark" width="64" height="64"/>
+                <rect class="cs-x" x="24.2" y="-10.6" width="15.6" height="15.6"/>
+                <rect class="cs-x" x="24.2" y="59" width="15.6" height="15.6"/>
+                <rect class="cs-x" x="-7.6" y="24.2" width="15.6" height="15.6"/>
+                <rect class="cs-x" x="56" y="24.2" width="15.6" height="15.6"/>
+                <text class="dg-text" x="32" y="-1.6" text-anchor="middle">x</text>
+                <text class="dg-text" x="32" y="70.4" text-anchor="middle">x</text>
+                <text class="dg-text" x="0.2" y="34.4" text-anchor="middle">x</text>
+                <text class="dg-text" x="63.8" y="34.4" text-anchor="middle">x</text>
+              </svg>
+              <figcaption class="figure__cap">x is the diameter of one eye ring.</figcaption>
+            </figure>
+            <ul class="spec-list">
+              <li><strong>Clear space</strong> is x on every side. Nothing enters it: no text, no edge, no image, no second logo.</li>
+              <li><strong>Full mark</strong> never below 48 px.</li>
+              <li><strong>Icon cut</strong> from 16 to 32 px, never below 16 px.</li>
+              <li><strong>Lockups</strong> keep the mark at least as tall as the wordmark’s capital letters.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="block">
+          <h3 class="block__label"><span class="block__index" aria-hidden="true">03.7</span><span class="block__title">What each shape says</span></h3>
+          <div class="block__body">
+            <ul class="symbols">
+              <li class="card"><h4 class="card__title">Rounded silhouette</h4><p>Contained and watchful. A shape, not a character: no ears, no wings.</p></li>
+              <li class="card"><h4 class="card__title">Two ring eyes</h4><p>Balanced and open. Observation comes first. Cut out, so the map shows through.</p></li>
+              <li class="card"><h4 class="card__title">Centred pupils</h4><p>Looking straight ahead. No brows, no expression: it observes, it does not judge.</p></li>
+              <li class="card"><h4 class="card__title">Diamond beak</h4><p>The only sharp shape, like a waypoint marker. It points the way. It does not threaten.</p></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="block">
+          <h3 class="block__label"><span class="block__index" aria-hidden="true">03.8</span><span class="block__title">Misuse</span></h3>
+          <div class="block__body">
+            <p class="prose">These are wrong. They are drawn here only so they can be recognised.</p>
+            <ul class="misuse">
+              <li>
+                <svg class="misuse__art" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+                  <path d="M27 36L24 6L47 24ZM73 36L76 6L53 24Z"/>
+                  <use href="#owl-mark" x="18" y="18" width="64" height="64"/>
+                </svg>
+                <p class="misuse__cap"><span class="ico ico--cross" aria-hidden="true"></span>No ears</p>
+              </li>
+              <li>
+                <svg class="misuse__art" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+                  <path d="M27 44C18 34 8 34 2 40C6 42 6 48 4 52C8 50 11 52 12 57C15 53 19 55 21 60C23 56 25 56 28 58ZM73 44C82 34 92 34 98 40C94 42 94 48 96 52C92 50 89 52 88 57C85 53 81 55 79 60C77 56 75 56 72 58Z"/>
+                  <use href="#owl-mark" x="18" y="18" width="64" height="64"/>
+                </svg>
+                <p class="misuse__cap"><span class="ico ico--cross" aria-hidden="true"></span>No bat wings</p>
+              </li>
+              <li>
+                <svg class="misuse__art" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+                  <use href="#owl-mark" x="18" y="18" width="64" height="64"/>
+                  <path class="misuse__cut" d="M28 34L47 41M72 34L53 41"/>
+                </svg>
+                <p class="misuse__cap"><span class="ico ico--cross" aria-hidden="true"></span>No angled, aggressive brows</p>
+              </li>
+              <li>
+                <svg class="misuse__art" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+                  <use href="#owl-mark" x="18" y="18" width="64" height="64" transform="translate(50 50) scale(1.45 0.8) translate(-50 -50)"/>
+                </svg>
+                <p class="misuse__cap"><span class="ico ico--cross" aria-hidden="true"></span>No stretching</p>
+              </li>
+              <li>
+                <svg class="misuse__art" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+                  <use href="#owl-mark" x="18" y="18" width="64" height="64" transform="rotate(-20 50 50)"/>
+                </svg>
+                <p class="misuse__cap"><span class="ico ico--cross" aria-hidden="true"></span>No tilting</p>
+              </li>
+              <li>
+                <svg class="misuse__art misuse__art--amber" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+                  <use href="#owl-mark" x="18" y="18" width="64" height="64"/>
+                </svg>
+                <p class="misuse__cap"><span class="ico ico--cross" aria-hidden="true"></span>No white on amber</p>
+              </li>
+            </ul>
+            <ul class="also-no">
+              <li><span class="ico ico--cross" aria-hidden="true"></span>No cat-like features: no whiskers, no slit pupils.</li>
+              <li><span class="ico ico--cross" aria-hidden="true"></span>No cute-mascot treatment: no smile, cheeks, feet or props.</li>
+              <li><span class="ico ico--cross" aria-hidden="true"></span>No gradients, no glow, no shadow.</li>
+              <li><span class="ico ico--cross" aria-hidden="true"></span>No recolouring outside the palette.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 COLOUR ================================================================================ -->
+    <section id="colour" class="section" aria-labelledby="colour-title">
+      <div class="container">
+        <header class="section__head">
+          <p class="section__num"><span class="section__no" aria-hidden="true">04</span><span class="eyebrow">Colour</span></p>
+          <div class="section__main">
+            <h2 id="colour-title" class="section__title">Four colours</h2>
+            <p class="lede">Palette no. 252, Urban Brutalism 02. A dark canvas, white text, grey for the quiet parts of the map and one warm accent for what you have chosen.</p>
+          </div>
+        </header>
+
+        <div class="block">
+          <h3 class="block__label"><span class="block__index" aria-hidden="true">04.1</span><span class="block__title">The palette</span></h3>
+          <div class="block__body">
+            <ul class="swatches">
+              <li class="swatch">
+                <div class="swatch__chip" style="--sw: var(--booma-obsidian); --ink: var(--booma-white)"><span aria-hidden="true">Aa</span></div>
+                <div class="swatch__body">
+                  <h4 class="swatch__name">Obsidian</h4>
+                  <p class="swatch__hex"><code data-copy="#141414">#141414</code></p>
+                  <p class="swatch__rgb">RGB 20, 20, 20</p>
+                  <p class="swatch__role">Background</p>
+                  <p class="swatch__use">The canvas of every screen. The map sits on it.</p>
+                </div>
+              </li>
+              <li class="swatch">
+                <div class="swatch__chip" style="--sw: var(--booma-amber); --ink: var(--booma-obsidian)"><span aria-hidden="true">Aa</span></div>
+                <div class="swatch__body">
+                  <h4 class="swatch__name">Streetlight Amber</h4>
+                  <p class="swatch__hex"><code data-copy="#FFBC68">#FFBC68</code></p>
+                  <p class="swatch__rgb">RGB 255, 188, 104</p>
+                  <p class="swatch__role">Accent</p>
+                  <p class="swatch__use">The selected route and the primary action. Text on amber is obsidian.</p>
+                </div>
+              </li>
+              <li class="swatch">
+                <div class="swatch__chip" style="--sw: var(--booma-white); --ink: var(--booma-obsidian)"><span aria-hidden="true">Aa</span></div>
+                <div class="swatch__body">
+                  <h4 class="swatch__name">White</h4>
+                  <p class="swatch__hex"><code data-copy="#FFFFFF">#FFFFFF</code></p>
+                  <p class="swatch__rgb">RGB 255, 255, 255</p>
+                  <p class="swatch__role">Primary text</p>
+                  <p class="swatch__use">Headings, body text and key labels.</p>
+                </div>
+              </li>
+              <li class="swatch">
+                <div class="swatch__chip" style="--sw: var(--booma-grey); --ink: var(--booma-white)"><span aria-hidden="true">Aa</span></div>
+                <div class="swatch__body">
+                  <h4 class="swatch__name">Urban Grey</h4>
+                  <p class="swatch__hex"><code data-copy="#696D71">#696D71</code></p>
+                  <p class="swatch__rgb">RGB 105, 109, 113</p>
+                  <p class="swatch__role">Secondary map elements</p>
+                  <p class="swatch__use">Streets, grid lines and borders that carry meaning. Large text and graphics only, never small text.</p>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="block">
+          <h3 class="block__label"><span class="block__index" aria-hidden="true">04.2</span><span class="block__title">Contrast</span></h3>
+          <div class="block__body">
+            <p class="prose">Ratios are WCAG 2.x contrast ratios computed from the hex values. AA asks for 4.5:1 on small text, and 3:1 on large text (24 px, or 18.66 px bold) and on graphics. AAA asks for 7:1 on small text.</p>
+            <div class="table-wrap">
+              <table class="table table--contrast" role="table">
+                <caption class="sr-only">Contrast ratios for the colour pairs used in Booma</caption>
+                <thead role="rowgroup">
+                  <tr role="row"><th scope="col" role="columnheader">Pair and use</th><th scope="col" role="columnheader">Ratio</th><th scope="col" role="columnheader">Level</th></tr>
+                </thead>
+                <tbody role="rowgroup">
+                  <tr role="row" data-fg="#ffffff" data-bg="#141414" data-ratio="18.42" data-level="aaa">
+                    <th scope="row" role="rowheader"><span class="pair-chip" style="--fg: var(--booma-white); --bg: var(--booma-obsidian)" aria-hidden="true"></span><span class="pair-text"><span class="pair-name">White on Obsidian</span><span class="pair-use">Body text and headings.</span></span></th>
+                    <td class="ratio" role="cell">18.42:1</td><td class="level" role="cell"><span class="ico ico--check" aria-hidden="true"></span>AAA</td>
+                  </tr>
+                  <tr role="row" data-fg="#ffbc68" data-bg="#141414" data-ratio="11.09" data-level="aaa">
+                    <th scope="row" role="rowheader"><span class="pair-chip" style="--fg: var(--booma-amber); --bg: var(--booma-obsidian)" aria-hidden="true"></span><span class="pair-text"><span class="pair-name">Amber on Obsidian</span><span class="pair-use">The selected route, the mark, accents on dark.</span></span></th>
+                    <td class="ratio" role="cell">11.09:1</td><td class="level" role="cell"><span class="ico ico--check" aria-hidden="true"></span>AAA</td>
+                  </tr>
+                  <tr role="row" data-fg="#141414" data-bg="#ffbc68" data-ratio="11.09" data-level="aaa">
+                    <th scope="row" role="rowheader"><span class="pair-chip" style="--fg: var(--booma-obsidian); --bg: var(--booma-amber)" aria-hidden="true"></span><span class="pair-text"><span class="pair-name">Obsidian on Amber</span><span class="pair-use">Text on the primary action.</span></span></th>
+                    <td class="ratio" role="cell">11.09:1</td><td class="level" role="cell"><span class="ico ico--check" aria-hidden="true"></span>AAA</td>
+                  </tr>
+                  <tr role="row" data-fg="#696d71" data-bg="#141414" data-ratio="3.53" data-level="large">
+                    <th scope="row" role="rowheader"><span class="pair-chip" style="--fg: var(--booma-grey); --bg: var(--booma-obsidian)" aria-hidden="true"></span><span class="pair-text"><span class="pair-name">Grey on Obsidian</span><span class="pair-use">Map streets, rules, very large type. Never small text.</span></span></th>
+                    <td class="ratio" role="cell">3.53:1</td><td class="level" role="cell">Large text and graphics only</td>
+                  </tr>
+                  <tr role="row" data-fg="#ffffff" data-bg="#696d71" data-ratio="5.22" data-level="aa">
+                    <th scope="row" role="rowheader"><span class="pair-chip" style="--fg: var(--booma-white); --bg: var(--booma-grey)" aria-hidden="true"></span><span class="pair-text"><span class="pair-name">White on Grey</span><span class="pair-use">Text on grey chips, such as the simulation marker.</span></span></th>
+                    <td class="ratio" role="cell">5.22:1</td><td class="level" role="cell"><span class="ico ico--check" aria-hidden="true"></span>AA</td>
+                  </tr>
+                  <tr role="row" data-fg="#ffbc68" data-bg="#696d71" data-ratio="3.14" data-level="large">
+                    <th scope="row" role="rowheader"><span class="pair-chip" style="--fg: var(--booma-amber); --bg: var(--booma-grey)" aria-hidden="true"></span><span class="pair-text"><span class="pair-name">Amber on Grey</span><span class="pair-use">A route line over grey streets. No small text.</span></span></th>
+                    <td class="ratio" role="cell">3.14:1</td><td class="level" role="cell">Large text and graphics only</td>
+                  </tr>
+                  <tr role="row" data-fg="#ffffff" data-bg="#ffbc68" data-ratio="1.66" data-level="fail">
+                    <th scope="row" role="rowheader"><span class="pair-chip" style="--fg: var(--booma-white); --bg: var(--booma-amber)" aria-hidden="true"></span><span class="pair-text"><span class="pair-name">White on Amber</span><span class="pair-use">Never.</span></span></th>
+                    <td class="ratio" role="cell">1.66:1</td><td class="level" role="cell"><span class="ico ico--cross" aria-hidden="true"></span>Fails</td>
+                  </tr>
+                  <tr role="row" data-fg="#b4b8bc" data-bg="#141414" data-ratio="9.23" data-level="aaa">
+                    <th scope="row" role="rowheader"><span class="pair-chip" style="--fg: var(--booma-mist); --bg: var(--booma-obsidian)" aria-hidden="true"></span><span class="pair-text"><span class="pair-name">Mist on Obsidian</span><span class="pair-use">Secondary text.</span></span></th>
+                    <td class="ratio" role="cell">9.23:1</td><td class="level" role="cell"><span class="ico ico--check" aria-hidden="true"></span>AAA</td>
+                  </tr>
+                  <tr role="row" data-fg="#9a9ea2" data-bg="#141414" data-ratio="6.83" data-level="aa">
+                    <th scope="row" role="rowheader"><span class="pair-chip" style="--fg: var(--booma-mist-dim); --bg: var(--booma-obsidian)" aria-hidden="true"></span><span class="pair-text"><span class="pair-name">Mist dim on Obsidian</span><span class="pair-use">Captions only.</span></span></th>
+                    <td class="ratio" role="cell">6.83:1</td><td class="level" role="cell"><span class="ico ico--check" aria-hidden="true"></span>AA</td>
+                  </tr>
+                  <tr role="row" data-fg="#ff7a6e" data-bg="#141414" data-ratio="7.25" data-level="aaa">
+                    <th scope="row" role="rowheader"><span class="pair-chip" style="--fg: var(--booma-warn); --bg: var(--booma-obsidian)" aria-hidden="true"></span><span class="pair-text"><span class="pair-name">Warning on Obsidian</span><span class="pair-use">Warnings, always with an icon and words.</span></span></th>
+                    <td class="ratio" role="cell">7.25:1</td><td class="level" role="cell"><span class="ico ico--check" aria-hidden="true"></span>AAA</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="prose">Grey is not automatically suitable for small text on black. When small text needs a quieter tone, use mist. These are computed ratios for the pairs listed, not a full accessibility audit; real screens and maps still need checking on a device.</p>
+          </div>
+        </div>
+
+        <div class="block">
+          <h3 class="block__label"><span class="block__index" aria-hidden="true">04.3</span><span class="block__title">Helpers and warning</span></h3>
+          <div class="block__body">
+            <p class="prose">Six neutrals, one hover tint and one warning colour support the four brand colours. They are interface helpers, not brand colours: they never appear in the logo, and they are not for decoration.</p>
+            <ul class="chips">
+              <li class="chip"><span class="chip__sw" style="--sw: var(--booma-surface)" aria-hidden="true"></span><p class="chip__name">Surface</p><p class="chip__hex"><code data-copy="#1C1C1C">#1C1C1C</code></p><p class="chip__use">Raised panels.</p></li>
+              <li class="chip"><span class="chip__sw" style="--sw: var(--booma-surface-2)" aria-hidden="true"></span><p class="chip__name">Surface 2</p><p class="chip__hex"><code data-copy="#242424">#242424</code></p><p class="chip__use">Inputs and hovered rows.</p></li>
+              <li class="chip"><span class="chip__sw" style="--sw: var(--booma-mist)" aria-hidden="true"></span><p class="chip__name">Mist</p><p class="chip__hex"><code data-copy="#B4B8BC">#B4B8BC</code></p><p class="chip__use">Secondary text.</p></li>
+              <li class="chip"><span class="chip__sw" style="--sw: var(--booma-mist-dim)" aria-hidden="true"></span><p class="chip__name">Mist dim</p><p class="chip__hex"><code data-copy="#9A9EA2">#9A9EA2</code></p><p class="chip__use">Captions only.</p></li>
+              <li class="chip"><span class="chip__sw" style="--sw: var(--booma-line)" aria-hidden="true"></span><p class="chip__name">Line</p><p class="chip__hex"><code data-copy="#4A4E52">#4A4E52</code></p><p class="chip__use">Decorative hairlines, 2.20:1. Never the only cue for a state.</p></li>
+              <li class="chip"><span class="chip__sw" style="--sw: var(--booma-street-major)" aria-hidden="true"></span><p class="chip__name">Street major</p><p class="chip__hex"><code data-copy="#8A8E92">#8A8E92</code></p><p class="chip__use">Main roads on the map and the borders of inputs and cards that carry state: 5.58:1 on obsidian, 4.70:1 on Surface 2.</p></li>
+              <li class="chip"><span class="chip__sw" style="--sw: var(--booma-amber-hover)" aria-hidden="true"></span><p class="chip__name">Amber hover</p><p class="chip__hex"><code data-copy="#FFCB8C">#FFCB8C</code></p><p class="chip__use">Hover state of the primary action only. Obsidian text on it is 12.43:1.</p></li>
+              <li class="chip"><span class="chip__sw" style="--sw: var(--booma-warn)" aria-hidden="true"></span><p class="chip__name">Warning coral</p><p class="chip__hex"><code data-copy="#FF7A6E">#FF7A6E</code></p><p class="chip__use">The one semantic colour. Warnings only, always with an icon and words. Never amber.</p></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="block">
+          <h3 class="block__label"><span class="block__index" aria-hidden="true">04.4</span><span class="block__title">Interface cues</span></h3>
+          <div class="block__body cues">
+            <div class="cue">
+              <h4 class="cue__title">Amber means chosen</h4>
+              <p class="prose">Amber marks the selected route and the primary action, and nothing else in the interface. The owl mark is the one brand asset that carries it too. Text on amber is obsidian. Amber is never a decoration, a hover colour, a success colour or a warning.</p>
+              <p class="cue__demo"><span class="btn btn--primary" aria-hidden="true">Primary action</span></p>
+            </div>
+
+            <div class="cue">
+              <h4 class="cue__title">Route lines</h4>
+              <p class="prose">Unselected routes stay distinct by line pattern, a direct label and contrast against the grey streets, not by colour alone. The selected route is amber, solid and the thickest.</p>
+              <ul class="lines-demo">
+                <li>
+                  <svg class="line-sample" viewBox="0 0 160 28" aria-hidden="true" focusable="false"><path class="ls-street" d="M24 0V28M64 0V28M104 0V28M144 0V28"/><path class="ls-route ls-route--solid" d="M6 14H154"/></svg>
+                  <span>Unselected, solid</span>
+                </li>
+                <li>
+                  <svg class="line-sample" viewBox="0 0 160 28" aria-hidden="true" focusable="false"><path class="ls-street" d="M24 0V28M64 0V28M104 0V28M144 0V28"/><path class="ls-route ls-route--dash" d="M6 14H154"/></svg>
+                  <span>Unselected, dashed</span>
+                </li>
+                <li>
+                  <svg class="line-sample" viewBox="0 0 160 28" aria-hidden="true" focusable="false"><path class="ls-street" d="M24 0V28M64 0V28M104 0V28M144 0V28"/><path class="ls-route ls-route--dot" d="M6 14H154"/></svg>
+                  <span>Unselected, dotted</span>
+                </li>
+                <li>
+                  <svg class="line-sample" viewBox="0 0 160 28" aria-hidden="true" focusable="false"><path class="ls-street" d="M24 0V28M64 0V28M104 0V28M144 0V28"/><path class="ls-casing" d="M6 14H154"/><path class="ls-route ls-route--selected" d="M6 14H154"/></svg>
+                  <span>Selected, amber and thickest</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="cue">
+              <h4 class="cue__title">Evidence status</h4>
+              <p class="prose">Every number that can influence a choice carries one of these. They differ by shape, border style and words, never by colour alone.</p>
+              <ul class="legend">
+                <li><span class="tag tag--fact">Street fact</span><p>Read from OpenStreetMap geometry and tags. Not checked on the ground by Booma.</p></li>
+                <li><span class="tag tag--estimate">Estimate</span><p>Produced by a Booma prototype rule from street facts. Not measured.</p></li>
+                <li><span class="tag tag--observed">Observed</span><p>A manual field observation, with date, time and place. None collected yet.</p></li>
+                <li><span class="tag tag--unknown">Unknown</span><p>Nothing collected. Never treated as zero, as safe or as good.</p></li>
+                <li><span class="tag tag--unavailable">Unavailable</span><p>No defensible data source in the prototype. Shade is the example.</p></li>
+              </ul>
+            </div>
+
+            <div class="cue">
+              <h4 class="cue__title">Simulation and warning</h4>
+              <ul class="legend">
+                <li><span class="tag tag--sim">Simulation</span><p>Marks anything simulated, a walk or a figure. It is the one tag that must never be missed. On the walk screen it reads “Simulation — not GPS”.</p></li>
+                <li><span class="tag tag--warn">Not verified</span><p>A warning state: coral, an exclamation icon and words. It sits on safety and accessibility, where Booma has no data.</p></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 TYPE ================================================================================== -->
+    <section id="type" class="section" aria-labelledby="type-title">
+      <div class="container">
+        <header class="section__head">
+          <p class="section__num"><span class="section__no" aria-hidden="true">05</span><span class="eyebrow">Type</span></p>
+          <div class="section__main">
+            <h2 id="type-title" class="section__title">Two families</h2>
+            <p class="lede">Space Grotesk for English headings, IBM Plex Sans Arabic for Arabic, a readable system sans for everything else. Each stack ends in plain fallbacks.</p>
+          </div>
+        </header>
+
+        <div class="block">
+          <h3 class="block__label"><span class="block__index" aria-hidden="true">05.1</span><span class="block__title">Families and fallbacks</span></h3>
+          <div class="block__body">
+            <p class="notice notice--plain"><span class="tag tag--warn">Not bundled</span><span>No font files are bundled or fetched. Booma works offline by design, so the named fonts apply only where they are installed on the device. Everywhere else the fallbacks render, and layouts are built to hold either way. The specimens below use the real stacks, so what you see here may be a fallback.</span></p>
+            <div class="families">
+              <article class="family">
+                <p class="family__role">English headings</p>
+                <p class="family__aa ff-display" aria-hidden="true">Aa</p>
+                <p class="family__name ff-display">Space Grotesk</p>
+                <p class="family__sample ff-display">See beyond the route.</p>
+                <p class="family__status" data-font-check="Space Grotesk">Applies when installed on the device.</p>
+                <p class="family__var"><code>--font-display</code></p>
+                <p><code class="stack">'Space Grotesk', 'Segoe UI Variable Display', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif</code></p>
+              </article>
+              <article class="family">
+                <p class="family__role">Arabic</p>
+                <p class="family__aa ff-arabic" lang="ar" dir="rtl" aria-hidden="true">بُومَة</p>
+                <p class="family__name ff-display">IBM Plex Sans Arabic</p>
+                <p class="family__sample ff-arabic" lang="ar" dir="rtl">للطرق أسرار.</p>
+                <p class="family__status" data-font-check="IBM Plex Sans Arabic">Applies when installed on the device.</p>
+                <p class="family__var"><code>--font-arabic</code></p>
+                <p><code class="stack">'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, 'Noto Sans Arabic', 'Geeza Pro', system-ui, sans-serif</code></p>
+              </article>
+              <article class="family">
+                <p class="family__role">Body text</p>
+                <p class="family__aa ff-body" aria-hidden="true">Aa</p>
+                <p class="family__name ff-display">A readable system sans</p>
+                <p class="family__sample ff-body">Four extra minutes. Less main-road exposure. Crowd levels are estimated.</p>
+                <p class="family__status">Whatever the device already ships. Nothing to install.</p>
+                <p class="family__var"><code>--font-body</code></p>
+                <p><code class="stack">system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif</code></p>
+              </article>
+              <article class="family">
+                <p class="family__role">Labels and code</p>
+                <p class="family__aa ff-mono" aria-hidden="true">Aa</p>
+                <p class="family__name ff-display">System monospace</p>
+                <p class="family__sample ff-mono">Street fact · Estimate</p>
+                <p class="family__status">Small capital labels, hex values and file names.</p>
+                <p class="family__var"><code>--font-mono</code></p>
+                <p><code class="stack">ui-monospace, 'Cascadia Mono', 'SF Mono', Consolas, Menlo, monospace</code></p>
+              </article>
+            </div>
+          </div>
+        </div>
+
+        <div class="block">
+          <h3 class="block__label"><span class="block__index" aria-hidden="true">05.2</span><span class="block__title">Scale</span></h3>
+          <div class="block__body">
+            <p class="prose">Sizes are tokens in rem, so a person’s own font-size setting is respected. The larger steps are fluid.</p>
+            <ul class="scale">
+              <li class="scale__row"><p class="scale__meta"><code>--text-display</code><span>clamp(3.25rem, 1.5rem + 9vw, 8rem) · 52 to 128 px</span></p><p class="scale__sample" style="--size: var(--text-display)">Booma</p></li>
+              <li class="scale__row"><p class="scale__meta"><code>--text-3xl</code><span>clamp(2.25rem, 1.3rem + 4vw, 4rem) · 36 to 64 px</span></p><p class="scale__sample" style="--size: var(--text-3xl)">See beyond the route.</p></li>
+              <li class="scale__row"><p class="scale__meta"><code>--text-2xl</code><span>clamp(1.75rem, 1.2rem + 2vw, 2.5rem) · 28 to 40 px</span></p><p class="scale__sample" style="--size: var(--text-2xl)">The city has more than one path.</p></li>
+              <li class="scale__row"><p class="scale__meta"><code>--text-xl</code><span>clamp(1.375rem, 1.1rem + 1vw, 1.75rem) · 22 to 28 px</span></p><p class="scale__sample" style="--size: var(--text-xl)">Four extra minutes.</p></li>
+              <li class="scale__row"><p class="scale__meta"><code>--text-lg</code><span>1.1875rem · 19 px</span></p><p class="scale__sample" style="--size: var(--text-lg)">Less main-road exposure.</p></li>
+              <li class="scale__row"><p class="scale__meta"><code>--text-md</code><span>1rem · 16 px · body</span></p><p class="scale__sample" style="--size: var(--text-md)">Journey complete.</p></li>
+              <li class="scale__row"><p class="scale__meta"><code>--text-sm</code><span>0.9375rem · 15 px</span></p><p class="scale__sample" style="--size: var(--text-sm)">Did the route meet your expectations?</p></li>
+              <li class="scale__row"><p class="scale__meta"><code>--text-xs</code><span>0.8125rem · 13 px · captions, tags</span></p><p class="scale__sample" style="--size: var(--text-xs)">Street fact · Estimate · Unknown</p></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="block">
+          <h3 class="block__label"><span class="block__index" aria-hidden="true">05.3</span><span class="block__title">Arabic</span></h3>
+          <div class="block__body">
+            <div class="arabic-specimen" lang="ar" dir="rtl">
+              <p class="arabic-specimen__name">بُومَة</p>
+              <p class="arabic-specimen__tag">للطرق أسرار.</p>
+            </div>
+            <ul class="spec-list">
+              <li>Set in the Arabic stack, in an element marked <code>lang="ar"</code> and <code>dir="rtl"</code>.</li>
+              <li>Never letter-spaced. Tracking breaks the joins between Arabic letters.</li>
+              <li>Keep the vowel marks in the name: <span lang="ar" dir="rtl">بُومَة</span>.</li>
+              <li>Arabic is limited to the brand name and tagline for now. The interface stays in English until right-to-left work is done.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="block">
+          <h3 class="block__label"><span class="block__index" aria-hidden="true">05.4</span><span class="block__title">Setting the type</span></h3>
+          <div class="block__body">
+            <dl class="settings">
+              <div><dt>Line length</dt><dd>45 to 75 characters. Running text on this site is held to 66ch (<code>--measure</code>).</dd></div>
+              <div><dt>Weight</dt><dd>700 for headings and buttons, 600 for tags and small labels, 400 for body text. No light weights on obsidian: thin strokes lose contrast.</dd></div>
+              <div><dt>Leading</dt><dd>1.1 for headings, tightening to 1 at the largest sizes. 1.6 for body text.</dd></div>
+              <div><dt>Tracking</dt><dd>Wordmark +0.06em. Small capital labels +0.08em to +0.14em. Headings −0.01em, −0.02em at display sizes. Arabic always 0.</dd></div>
+              <div><dt>Case</dt><dd>BOOMA in capitals only as the wordmark. Everywhere else, Booma.</dd></div>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06 VOICE ================================================================================= -->
+    <section id="voice" class="section" aria-labelledby="voice-title">
+      <div class="container">
+        <header class="section__head">
+          <p class="section__num"><span class="section__no" aria-hidden="true">06</span><span class="eyebrow">Voice</span></p>
+          <div class="section__main">
+            <h2 id="voice-title" class="section__title">Quiet intelligence</h2>
+            <p class="lede">Short, observant, direct. No motivational coaching and no exaggerated claims. Booma says what it knows, what it estimates and what it does not know.</p>
+          </div>
+        </header>
+
+        <div class="block">
+          <h3 class="block__label"><span class="block__index" aria-hidden="true">06.1</span><span class="block__title">The balance</span></h3>
+          <div class="block__body">
+            <div class="balance" role="img" aria-label="Voice balance: about 80 percent quiet intelligence and 20 percent urban confidence">
+              <span class="balance__quiet" aria-hidden="true">80%</span>
+              <span class="balance__urban" aria-hidden="true">20%</span>
+            </div>
+            <div class="split split--even">
+              <div>
+                <h4 class="card__title">About 80% quiet intelligence</h4>
+                <p class="prose">Observant and precise. States what is known, what is estimated and what is unknown, and leaves the choice to the person.</p>
+              </div>
+              <div>
+                <h4 class="card__title">About 20% urban confidence</h4>
+                <p class="prose">Plain verbs and short lines. Owns the trade-off instead of hedging it.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="block">
+          <h3 class="block__label"><span class="block__index" aria-hidden="true">06.2</span><span class="block__title">Lines we use</span></h3>
+          <div class="block__body">
+            <dl class="lines">
+              <div class="line"><dt>Welcome</dt><dd class="line__text">“The city has more than one path.”</dd></div>
+              <div class="line"><dt>Route selection</dt><dd class="line__text">“Three routes. Your choice.”<span class="line__note">Only when three routes are actually available.</span></dd></div>
+              <div class="line"><dt>Recommendation</dt><dd class="line__text">“Four extra minutes. Less main-road exposure.”<span class="line__note">Only when the minutes and the road share come from the route itself.</span></dd></div>
+              <div class="line"><dt>Arrival</dt><dd class="line__text">“Journey complete.”</dd></div>
+              <div class="line"><dt>Feedback</dt><dd class="line__text">“Did the route meet your expectations?”</dd></div>
+            </dl>
+          </div>
+        </div>
+
+        <div class="block">
+          <h3 class="block__label"><span class="block__index" aria-hidden="true">06.3</span><span class="block__title">Say this, not this</span></h3>
+          <div class="block__body">
+            <ul class="pairs">
+              <li class="pair">
+                <p class="pair__topic">Welcome</p>
+                <p class="pair__say"><span class="pair__tag"><span class="ico ico--check" aria-hidden="true"></span>Say this</span>“The city has more than one path.”</p>
+                <p class="pair__not"><span class="pair__tag"><span class="ico ico--cross" aria-hidden="true"></span>Not this</span>“Crush your commute and find your calm.”</p>
+                <p class="pair__why">No coaching and no wellness promises.</p>
+              </li>
+              <li class="pair">
+                <p class="pair__topic">Counting routes</p>
+                <p class="pair__say"><span class="pair__tag"><span class="ico ico--check" aria-hidden="true"></span>Say this</span>“Two routes. Your choice.” when two routes exist.</p>
+                <p class="pair__not"><span class="pair__tag"><span class="ico ico--cross" aria-hidden="true"></span>Not this</span>“Three routes. Your choice.” when only two exist.</p>
+                <p class="pair__why">The headline counts what exists. Never duplicate a route to reach three.</p>
+              </li>
+              <li class="pair">
+                <p class="pair__topic">Recommendation</p>
+                <p class="pair__say"><span class="pair__tag"><span class="ico ico--check" aria-hidden="true"></span>Say this</span>“Four extra minutes. Less main-road exposure.”</p>
+                <p class="pair__not"><span class="pair__tag"><span class="ico ico--cross" aria-hidden="true"></span>Not this</span>“40% less noise on the calmest route.”</p>
+                <p class="pair__why">Main-road share is a proxy. Never turn it into a percentage of noise or crowds, and never score comfort.</p>
+              </li>
+              <li class="pair">
+                <p class="pair__topic">Evidence</p>
+                <p class="pair__say"><span class="pair__tag"><span class="ico ico--check" aria-hidden="true"></span>Say this</span>“Crowd level: moderate. Estimated, not measured.”</p>
+                <p class="pair__not"><span class="pair__tag"><span class="ico ico--cross" aria-hidden="true"></span>Not this</span>“About 120 people on this street right now.”</p>
+                <p class="pair__why">No invented counts, and nothing that suggests current conditions.</p>
+              </li>
+              <li class="pair">
+                <p class="pair__topic">Simulation</p>
+                <p class="pair__say"><span class="pair__tag"><span class="ico ico--check" aria-hidden="true"></span>Say this</span>“Simulated walk. Not GPS.”</p>
+                <p class="pair__not"><span class="pair__tag"><span class="ico ico--cross" aria-hidden="true"></span>Not this</span>“Following your position along the route.”</p>
+                <p class="pair__why">Never imply the app knows where a person is.</p>
+              </li>
+              <li class="pair">
+                <p class="pair__topic">Safety</p>
+                <p class="pair__say"><span class="pair__tag"><span class="ico ico--check" aria-hidden="true"></span>Say this</span>“Safety is not verified. Booma has no data on pavements, crossings or lighting.”</p>
+                <p class="pair__not"><span class="pair__tag"><span class="ico ico--cross" aria-hidden="true"></span>Not this</span>“A calm, safe way to walk.”</p>
+                <p class="pair__why">Unknown stays unknown. Quiet is not a safety guarantee.</p>
+              </li>
+              <li class="pair">
+                <p class="pair__topic">Health</p>
+                <p class="pair__say"><span class="pair__tag"><span class="ico ico--check" aria-hidden="true"></span>Say this</span>“Fewer main roads on this route.”</p>
+                <p class="pair__not"><span class="pair__tag"><span class="ico ico--cross" aria-hidden="true"></span>Not this</span>“Lowers stress and anxiety.”</p>
+                <p class="pair__why">No medical or wellness claims.</p>
+              </li>
+              <li class="pair">
+                <p class="pair__topic">Feedback after a simulation</p>
+                <p class="pair__say"><span class="pair__tag"><span class="ico ico--check" aria-hidden="true"></span>Say this</span>“Did the route meet your expectations?”</p>
+                <p class="pair__not"><span class="pair__tag"><span class="ico ico--cross" aria-hidden="true"></span>Not this</span>“How calm did the street feel?”</p>
+                <p class="pair__why">A simulated journey is not field evidence. Ask about the demo, not the street.</p>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 07 RULES ================================================================================= -->
+    <section id="rules" class="section" aria-labelledby="rules-title">
+      <div class="container">
+        <header class="section__head">
+          <p class="section__num"><span class="section__no" aria-hidden="true">07</span><span class="eyebrow">Rules</span></p>
+          <div class="section__main">
+            <h2 id="rules-title" class="section__title">Do and don’t</h2>
+            <p class="lede">What keeps Booma looking and sounding like an intelligent map. Drawn from the master brief and from the product’s evidence rules.</p>
+          </div>
+        </header>
+
+        <div class="block">
+          <h3 class="block__label"><span class="block__index" aria-hidden="true">07.1</span><span class="block__title">Visual</span></h3>
+          <div class="block__body rules">
+            <div class="rules__col">
+              <h4 id="rules-visual-do" class="rules__head rules__head--do"><span class="ico ico--check" aria-hidden="true"></span>Do</h4>
+              <ul class="rule-list" aria-labelledby="rules-visual-do">
+                <li>Use amber only for the selected route and the primary action, with dark text on it.</li>
+                <li>Keep unselected routes distinct by line pattern, label and contrast, not by colour alone.</li>
+                <li>Pair every state with text or an icon as well as colour.</li>
+                <li>Keep the map clean by default. Layers are opt-in.</li>
+                <li>Use squared corners, thin hard rules, strong type and structured spacing.</li>
+                <li>Use mist, not grey, for small text on obsidian.</li>
+              </ul>
+            </div>
+            <div class="rules__col">
+              <h4 id="rules-visual-dont" class="rules__head rules__head--dont"><span class="ico ico--cross" aria-hidden="true"></span>Don’t</h4>
+              <ul class="rule-list" aria-labelledby="rules-visual-dont">
+                <li>Use leaf motifs, gradients, rounded wellness cards or distracting animation.</li>
+                <li>Set small text in Urban Grey on obsidian (3.53:1).</li>
+                <li>Put white on amber (1.66:1).</li>
+                <li>Rely on amber alone to signal safety or danger. Warnings get coral, an icon and words.</li>
+                <li>Redraw the owl with ears, bat wings, cat-like features or angled brows.</li>
+                <li>Stretch, tilt or recolour the mark outside the palette.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="block">
+          <h3 class="block__label"><span class="block__index" aria-hidden="true">07.2</span><span class="block__title">Product</span></h3>
+          <div class="block__body rules">
+            <div class="rules__col">
+              <h4 id="rules-product-do" class="rules__head rules__head--do"><span class="ico ico--check" aria-hidden="true"></span>Do</h4>
+              <ul class="rule-list" aria-labelledby="rules-product-do">
+                <li>Recommend, explain, never force. Every route can be chosen, whatever is recommended.</li>
+                <li>Show the trade-off beside the benefit: the extra minutes, and what is given up.</li>
+                <li>Label every value as street fact, estimate, observed, unknown, unavailable or simulation.</li>
+                <li>Treat unknown as unknown. It is never zero and never improves a route.</li>
+                <li>Show a neutral state when no preference is selected. No personalised match without inputs.</li>
+                <li>Say “Three routes” only when three distinct routes exist.</li>
+              </ul>
+            </div>
+            <div class="rules__col">
+              <h4 id="rules-product-dont" class="rules__head rules__head--dont"><span class="ico ico--cross" aria-hidden="true"></span>Don’t</h4>
+              <ul class="rule-list" aria-labelledby="rules-product-dont">
+                <li>Force, hide or silently swap a route, or duplicate one to reach three.</li>
+                <li>Imply the app follows the walker, reads current conditions or offers a medical benefit.</li>
+                <li>Present safety or accessibility as checked. Quiet is not a safety guarantee.</li>
+                <li>Invent precise noise readings, crowd counts or shade percentages.</li>
+                <li>Turn a share of main road into a percentage of noise or crowds avoided.</li>
+                <li>Route through unsafe, prohibited or inaccessible segments only to avoid crowds.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="block">
+          <h3 class="block__label"><span class="block__index" aria-hidden="true">07.3</span><span class="block__title">Content</span></h3>
+          <div class="block__body rules">
+            <div class="rules__col">
+              <h4 id="rules-content-do" class="rules__head rules__head--do"><span class="ico ico--check" aria-hidden="true"></span>Do</h4>
+              <ul class="rule-list" aria-labelledby="rules-content-do">
+                <li>Write short, observant, direct lines: about 80% quiet intelligence, 20% urban confidence.</li>
+                <li>Tie each explanation to the person’s chosen preferences and the evidence available.</li>
+                <li>Say how sure the data is: street fact, estimate or unknown.</li>
+                <li>Write Booma in prose and BOOMA as the wordmark, with <span lang="ar" dir="rtl">بُومَة</span> beside it in lockups.</li>
+                <li>After a simulated journey, ask about the demo and expectations, not real street comfort.</li>
+              </ul>
+            </div>
+            <div class="rules__col">
+              <h4 id="rules-content-dont" class="rules__head rules__head--dont"><span class="ico ico--cross" aria-hidden="true"></span>Don’t</h4>
+              <ul class="rule-list" aria-labelledby="rules-content-dont">
+                <li>Coach, motivate or exaggerate.</li>
+                <li>Offer comfort or calm scores, or promise how a route will feel.</li>
+                <li>Use medical or wellness language: anxiety, stress, healing, therapy.</li>
+                <li>Treat simulated feedback as field evidence.</li>
+                <li>Claim field observations or user tests that have not happened.</li>
+                <li>Use the previous name in anything user-facing.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__grid">
+      <div class="site-footer__about">
+        <a class="brand" href="#start" aria-label="Booma, start of page">
+          <svg class="brand__mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="#owl-icon"/></svg>
+          <span class="brand__word">Booma</span>
+        </a>
+        <p>Booma is a hackathon prototype. Name, tagline and logo are not legally cleared or user-tested.</p>
+      </div>
+      <nav class="site-footer__nav" aria-label="Footer">
+        <ul>
+          <li><a href="#start">Start</a></li>
+          <li><a href="#story">Story</a></li>
+          <li><a href="#logo">Logo</a></li>
+          <li><a href="#colour">Colour</a></li>
+          <li><a href="#type">Type</a></li>
+          <li><a href="#voice">Voice</a></li>
+          <li><a href="#rules">Rules</a></li>
+        </ul>
+        <ul>
+          <li><a href="app/index.html">Open the app</a></li>
+          <li><a href="#top">Back to top</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="container">
+      <p class="site-footer__legal">Identity from the Booma master brief v1.0, section 5. This page loads nothing from the internet: no fonts, scripts or images.</p>
+    </div>
+  </footer>
+
+</body>
+</html>

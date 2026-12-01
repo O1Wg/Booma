@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Booma owl mark">
+  <title>Booma owl mark (obsidian)</title>
+  <!-- Same geometry as booma-mark.svg; only the fill differs. Obsidian on amber (third colourway) and
+       obsidian on white (fourth colourway, for print). Explicit fill so the file works in <img>. -->
+  <path fill="#141414" fill-rule="evenodd" d="M32 5C46.88 5 56 15.8 56 33.08C56 49.28 46.88 59 32 59C17.12 59 8 49.28 8 33.08C8 15.8 17.12 5 32 5ZM14.2 28a7.8 7.8 0 1 0 15.6 0a7.8 7.8 0 1 0-15.6 0ZM34.2 28a7.8 7.8 0 1 0 15.6 0a7.8 7.8 0 1 0-15.6 0ZM18.3 28a3.7 3.7 0 1 0 7.4 0a3.7 3.7 0 1 0-7.4 0ZM38.3 28a3.7 3.7 0 1 0 7.4 0a3.7 3.7 0 1 0-7.4 0ZM32 31L34.7 35.8L32 41L29.3 35.8Z"/>
+</svg>
