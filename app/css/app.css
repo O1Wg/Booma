@@ -1,0 +1,1550 @@
+/* ==========================================================================
+   BOOMA app (app/index.html): shell and screens.
+   Loads after tokens.css and base.css, before map.css (which styles the map component).
+
+   House rules, from the brief and docs/UI-SPEC.md:
+   - Colour comes from tokens only. No raw hex, no colour functions, no gradients, no shadows, no glow.
+   - AMBER IS RESERVED for the selected route (its card border, its swatch, its "Selected" mark), the primary action
+     (.btn--primary in base.css) and the owl mark itself. Nothing else is amber: not links, not focus, not hover.
+   - Squared corners (radius tokens, 4px at most). No decorative animation: motion only for a change of state, and
+     base.css switches it off under prefers-reduced-motion.
+   - State is never colour alone: a word, an icon or a shape always comes with it (Selected = amber border + check + the
+     word; On/Off = track shape + icon + the word; meters = filled squares + the word).
+   - Small text is white, mist or mist-dim. Urban Grey is for lines and graphics only.
+   - 44px targets, visible focus (base.css), works from 360px to 1600px with no horizontal scroll.
+   ========================================================================== */
+
+:root {
+  --gutter: clamp(1rem, 4vw, 2rem);
+}
+
+/* The author rules below set display on elements that also use the hidden attribute: hidden must always win. */
+[hidden] {
+  display: none !important;
+}
+
+html {
+  scroll-behavior: auto; /* screens change by hash; a smooth scroll to the top would be decoration */
+  scroll-padding-bottom: 7rem; /* keyboard focus is never hidden behind the sticky action bar */
+}
+
+/* Icon sprite: drawn once in index.html, referenced with <use>. */
+.sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+body.app {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  overflow-wrap: break-word;
+}
+
+.icon {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+/* ---- Header and the attribution strip ------------------------------------------------------------------------------ */
+
+.app-header {
+  background: var(--booma-obsidian);
+  border-bottom: 1px solid var(--booma-line-strong);
+}
+.app-header__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: var(--space-4);
+  padding-inline: var(--gutter);
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--target-min);
+  color: var(--booma-white);
+  text-decoration: none;
+}
+.brand:hover {
+  color: var(--booma-white);
+}
+.brand__mark {
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  color: var(--booma-amber); /* the owl mark is the one brand asset that carries amber */
+}
+.brand__word {
+  font: 700 1.125rem / 1 var(--font-display);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.brand__ar {
+  font-size: 1.2rem;
+  line-height: 1.2;
+}
+.app-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.app-nav__item {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+  padding: 0 var(--space-3);
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  color: var(--booma-mist);
+  font: 600 var(--text-sm) / 1 var(--font-display);
+  text-decoration: none;
+  cursor: pointer;
+}
+.app-nav__item:hover {
+  color: var(--booma-white);
+  border-bottom-color: var(--booma-grey);
+}
+.strip {
+  margin: 0;
+  padding: var(--space-1) var(--gutter);
+  background: var(--booma-surface);
+  border-top: 1px solid var(--booma-line);
+  color: var(--booma-mist-dim);
+  font: 400 var(--text-xs) / 1.5 var(--font-body);
+  letter-spacing: 0.02em;
+}
+
+/* ---- Global error banner ------------------------------------------------------------------------------------------ */
+
+.app-error {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+  padding: var(--space-3) var(--gutter);
+  background: var(--booma-surface);
+  border-bottom: 2px solid var(--booma-warn);
+}
+.app-error__icon {
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--booma-warn); /* warning: coral + a "!" icon + words, never amber */
+}
+.app-error__text {
+  flex: 1 1 14rem;
+  font-weight: 600;
+}
+.app-error__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* ---- Main and screens ----------------------------------------------------------------------------------------------- */
+
+.app-main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.app-main:focus {
+  outline: none; /* the skip link target: focus moves here, nothing to ring */
+}
+.noscript {
+  max-width: var(--measure);
+  padding: var(--space-6) var(--gutter);
+}
+.screen {
+  min-width: 0;
+}
+.screen__title {
+  font-size: var(--text-xl);
+  line-height: 1.15;
+}
+.screen__title:focus {
+  outline: none; /* focus is moved here on every navigation, for assistive technology; it is not an interactive control */
+}
+.eyebrow {
+  font: 600 var(--text-xs) / 1.4 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--booma-mist);
+}
+.lede {
+  max-width: var(--measure);
+  color: var(--booma-mist);
+}
+.note {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--booma-line-control);
+  border-left-width: 4px;
+  border-radius: var(--radius-1);
+  background: var(--booma-surface);
+  font-weight: 600;
+}
+.btn--large {
+  min-height: 3.25rem;
+  padding-inline: var(--space-5);
+  font-size: var(--text-lg);
+}
+
+/* Single column screens (Preferences, error panel): a quiet centred column. */
+.form {
+  display: grid;
+  gap: var(--space-5);
+  align-content: start;
+  width: 100%;
+  max-width: 40rem;
+  margin-inline: auto;
+  padding: var(--space-6) var(--gutter) var(--space-7);
+}
+.form .screen__title {
+  font-size: var(--text-2xl);
+}
+
+/* ---- Split layout: map + panel ------------------------------------------------------------------------------------- */
+/* Narrow: stacked, map first (it is last in the markup, so the list comes first for keyboard and screen readers). */
+
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'map'
+    'panel';
+}
+.split__map {
+  grid-area: map;
+  position: relative;
+  height: clamp(15rem, 38vh, 26.25rem);
+  height: clamp(15rem, 38svh, 26.25rem);
+  background: var(--booma-obsidian);
+  border-bottom: 1px solid var(--booma-line-strong);
+}
+.map-host {
+  width: 100%;
+  height: 100%;
+}
+.map-fallback {
+  padding: var(--space-5);
+  color: var(--booma-mist);
+}
+.split__panel {
+  grid-area: panel;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.panel__scroll {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+  padding: var(--space-5) var(--gutter) var(--space-6);
+}
+
+/* The action bar: sticky at the bottom of the screen on narrow layouts, with an obsidian ground and a top rule. */
+.actionbar {
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--gutter);
+  background: var(--booma-obsidian);
+  border-top: 1px solid var(--booma-line-strong);
+}
+/* A single-column screen (Preferences): the bar spans the screen, its buttons line up with the form above it. */
+.actionbar__inner {
+  width: 100%;
+  max-width: 40rem;
+  margin-inline: auto;
+}
+.screen--preferences {
+  display: flex;
+  flex-direction: column;
+}
+.screen--preferences .form {
+  flex: 1 0 auto;
+}
+.actionbar__status {
+  font: 600 var(--text-sm) / 1.3 var(--font-display);
+}
+.actionbar__hint {
+  font-size: var(--text-sm);
+  color: var(--booma-mist);
+}
+.actionbar__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.actionbar__buttons > .btn {
+  flex: 1 1 9rem;
+}
+
+/* Wide: two columns. The map takes the remaining width; the panel is 28 to 34rem and scrolls on its own. */
+@media (min-width: 60rem) {
+  html,
+  body.app {
+    height: 100vh;
+    height: 100svh;
+  }
+  body.app {
+    overflow: hidden;
+  }
+  html {
+    scroll-padding-bottom: 0;
+  }
+  .app-main {
+    min-height: 0;
+    overflow: hidden;
+  }
+  .screen {
+    height: 100%;
+    overflow-y: auto;
+  }
+  .split {
+    height: 100%;
+    grid-template-columns: minmax(0, 1fr) clamp(28rem, 34vw, 34rem);
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-areas: 'map panel';
+  }
+  .split__map {
+    height: auto;
+    border-bottom: 0;
+  }
+  .split__panel {
+    min-height: 0;
+    border-left: 1px solid var(--booma-line-strong);
+  }
+  .panel__scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: var(--space-6) var(--space-4) var(--space-6);
+  }
+  .split__panel .actionbar {
+    padding-inline: var(--space-4);
+  }
+  .actionbar {
+    position: static;
+    flex: none;
+  }
+  /* In a screen that scrolls as a whole (Preferences) the bar stays at the bottom of the visible area. */
+  .screen--preferences .actionbar {
+    position: sticky;
+  }
+  .form {
+    padding-top: var(--space-7);
+  }
+}
+
+/* ---- Welcome -------------------------------------------------------------------------------------------------------- */
+
+.welcome {
+  display: grid;
+  gap: var(--space-6);
+  align-content: start;
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding: var(--space-6) var(--gutter) var(--space-7);
+  grid-template-areas:
+    'art'
+    'copy';
+}
+.welcome__art {
+  grid-area: art;
+}
+.welcome__mark {
+  display: block;
+  width: 5.5rem;
+  height: 5.5rem;
+  color: var(--booma-amber);
+}
+.welcome__copy {
+  grid-area: copy;
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+  max-width: 40rem;
+}
+.welcome__title {
+  font-size: var(--text-3xl);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.welcome__lede {
+  max-width: 34ch;
+  font-size: var(--text-lg);
+  color: var(--booma-mist);
+}
+.welcome__tagline {
+  display: grid;
+  gap: var(--space-1);
+  font: 700 var(--text-xl) / 1.15 var(--font-display);
+}
+.welcome__tagline-ar {
+  width: fit-content;
+  line-height: 1.4;
+}
+.welcome__actions {
+  margin-top: var(--space-2);
+}
+.welcome__note {
+  max-width: 44ch;
+  font-size: var(--text-sm);
+  color: var(--booma-mist);
+}
+.welcome__more a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+  font-size: var(--text-sm);
+}
+@media (min-width: 60rem) {
+  .welcome {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    grid-template-areas: 'copy art';
+    align-items: center;
+    align-content: center;
+    min-height: 100%;
+    padding-block: var(--space-7);
+  }
+  .welcome__art {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    max-width: 26rem;
+    width: 100%;
+    justify-self: center;
+    border: 1px solid var(--booma-line-strong);
+    background: var(--booma-obsidian);
+  }
+  .welcome__mark {
+    width: 58%;
+    height: auto;
+    aspect-ratio: 1;
+  }
+  /* Registration marks in two corners: a survey-sheet detail, as on the identity site. */
+  .welcome__art::before,
+  .welcome__art::after {
+    content: '';
+    position: absolute;
+    width: 1rem;
+    height: 1rem;
+    border: 0 solid var(--booma-grey);
+  }
+  .welcome__art::before {
+    top: var(--space-3);
+    left: var(--space-3);
+    border-width: 2px 0 0 2px;
+  }
+  .welcome__art::after {
+    right: var(--space-3);
+    bottom: var(--space-3);
+    border-width: 0 2px 2px 0;
+  }
+}
+
+/* ---- Shared small parts -------------------------------------------------------------------------------------------- */
+
+.field {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.field + .field {
+  margin-top: var(--space-4);
+}
+.field__legend {
+  padding: 0;
+  margin-bottom: var(--space-2);
+  font: 600 var(--text-xs) / 1.4 var(--font-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--booma-mist);
+}
+
+/* A badge is a text label, not an evidence status: evidence uses .tag from base.css. */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.125rem 0.5rem;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-1);
+  color: var(--booma-white);
+  font: 700 var(--text-xs) / 1.45 var(--font-body);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.badge .icon {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+/* Visually hidden but focusable: the real inputs behind every card, row and switch. */
+.choice__input,
+.route-card__input,
+.switch-row__input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---- Plan: radio choices -------------------------------------------------------------------------------------------- */
+
+.choice {
+  position: relative;
+}
+.choice + .choice {
+  margin-top: var(--space-2);
+}
+.choice__label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--target-min);
+  padding: var(--space-3) var(--space-4);
+  border: 2px solid var(--booma-line-control);
+  border-radius: var(--radius-2);
+  background: var(--booma-surface);
+  cursor: pointer;
+}
+.choice__label:hover {
+  border-color: var(--booma-white);
+}
+.choice[data-checked='true'] .choice__label {
+  border-color: var(--booma-white);
+}
+.choice__input:focus-visible + .choice__label {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+.choice__text {
+  display: grid;
+  gap: 2px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.choice__name {
+  font-weight: 600;
+}
+.choice__meta {
+  font-size: var(--text-xs);
+  color: var(--booma-mist);
+}
+.choice__note {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-xs);
+  color: var(--booma-mist);
+}
+/* The radio glyph: a ring, with a dot when the input is checked. A shape, not a colour. */
+.glyph {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+.glyph__ring {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+}
+.glyph__dot {
+  fill: currentColor;
+  opacity: 0;
+}
+.choice__input:checked + .choice__label .glyph__dot {
+  opacity: 1;
+}
+.map-hint,
+.demo__note {
+  font-size: var(--text-sm);
+  color: var(--booma-mist);
+}
+.demo {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+  margin-top: var(--space-2);
+}
+
+/* ---- Preferences: switches ------------------------------------------------------------------------------------------ */
+
+.field--switches {
+  display: grid;
+  gap: var(--space-3);
+}
+.field--switches + .field--switches {
+  margin-top: 0;
+}
+.switch-row {
+  position: relative;
+}
+.switch-row__label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'name state'
+    'desc desc'
+    'tag tag';
+  gap: var(--space-1) var(--space-4);
+  align-items: center;
+  min-height: var(--target-min);
+  padding: var(--space-4);
+  border: 2px solid var(--booma-line-control);
+  border-radius: var(--radius-2);
+  background: var(--booma-surface);
+  cursor: pointer;
+}
+.switch-row__label:hover {
+  border-color: var(--booma-white);
+}
+.switch-row[data-on='true'] .switch-row__label {
+  border-color: var(--booma-white);
+}
+.switch-row__input:focus-visible + .switch-row__label {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+.switch-row__name {
+  grid-area: name;
+  font: 700 var(--text-md) / 1.2 var(--font-display);
+}
+.switch-row__desc {
+  grid-area: desc;
+  font-size: var(--text-sm);
+  color: var(--booma-mist);
+}
+.switch-row__tag {
+  grid-area: tag;
+  justify-self: start;
+  margin-top: var(--space-1);
+}
+.switch-row__state {
+  grid-area: state;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--booma-mist);
+  font: 700 var(--text-sm) / 1 var(--font-display);
+}
+.switch-row[data-on='true'] .switch-row__state {
+  color: var(--booma-white);
+}
+.switch-row__word {
+  min-width: 2.25rem;
+}
+/* The track: hollow with the knob on the left (Off), filled with the knob on the right (On). A shape change as well as a word. */
+.switch {
+  position: relative;
+  flex: none;
+  width: 2.75rem;
+  height: 1.5rem;
+  border: 2px solid currentColor;
+}
+.switch::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 2px;
+  width: 1rem;
+  background: currentColor;
+  transition: transform var(--dur-fast) var(--ease);
+}
+.switch-row[data-on='true'] .switch {
+  background: var(--booma-white);
+}
+.switch-row[data-on='true'] .switch::before {
+  background: var(--booma-obsidian);
+  transform: translateX(1.25rem);
+}
+.switch-row--disabled .switch-row__label {
+  border-style: dashed;
+  cursor: not-allowed;
+}
+.switch-row--disabled .switch-row__label:hover {
+  border-color: var(--booma-line-control);
+}
+.switch-row--disabled .switch-row__name,
+.switch-row--disabled .switch-row__state {
+  color: var(--booma-mist);
+}
+.hint {
+  color: var(--booma-mist);
+}
+
+/* ---- Compare -------------------------------------------------------------------------------------------------------- */
+
+.message {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--booma-line-control);
+  border-radius: var(--radius-1);
+  background: var(--booma-surface);
+  font-weight: 600;
+}
+/* The three states differ by border pattern as well as by their words. */
+.message--neutral {
+  border-style: dashed;
+}
+.message--personalised {
+  border-left: 4px solid var(--booma-white);
+}
+.message--insufficient {
+  border-style: dotted;
+  border-width: 2px;
+}
+.prefs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.prefs__none {
+  color: var(--booma-mist);
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  list-style: none;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.625rem;
+  border: 1px solid var(--booma-line-control);
+  border-radius: var(--radius-1);
+  font-size: var(--text-sm);
+}
+.chip .icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+.routes {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.routes__legend {
+  padding: 0;
+  margin-bottom: var(--space-3);
+  font: 600 var(--text-xs) / 1.4 var(--font-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--booma-mist);
+}
+
+/* A route card. The radio input is hidden but focusable; its label is stretched over the whole card (the pseudo-element),
+   so a click anywhere chooses the route, while the disclosure below stays independently clickable (it sits above). */
+.route-card {
+  position: relative;
+  border: 2px solid var(--booma-line-control);
+  border-radius: var(--radius-2);
+  background: var(--booma-surface);
+  overflow-wrap: anywhere;
+}
+.route-card + .route-card {
+  margin-top: var(--space-4);
+}
+.route-card[data-selected='false']:hover {
+  border-color: var(--booma-white);
+}
+/* Selected: amber border + the check and the word "Selected" below. Never colour alone. */
+.route-card[data-selected='true'] {
+  border-color: var(--booma-amber);
+}
+.route-card__label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-4) var(--space-4) 0;
+  cursor: pointer;
+}
+.route-card__label::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.route-card__input:focus-visible + .route-card__label::after {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+  border-radius: var(--radius-2);
+}
+.route-card__title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.route-card__name {
+  font: 700 var(--text-lg) / 1.1 var(--font-display);
+}
+.route-card__marks {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.route-card .badge--selected {
+  display: none;
+}
+.route-card[data-selected='true'] .badge--selected {
+  display: inline-flex;
+  background: var(--booma-amber);
+  border-color: var(--booma-amber);
+  color: var(--booma-obsidian); /* dark text on amber, never white */
+}
+.route-card__fit {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--booma-mist);
+}
+
+/* The line pattern of the route on the map: solid, dashed or dotted. */
+.swatch {
+  flex: none;
+  width: 3rem;
+  height: 0.625rem;
+  color: var(--booma-white);
+}
+.route-card[data-selected='true'] .swatch {
+  color: var(--booma-amber);
+}
+.swatch__line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.5;
+}
+.swatch--dashed .swatch__line {
+  stroke-dasharray: 9 6;
+}
+.swatch--dotted .swatch__line {
+  stroke-width: 4.5;
+  stroke-dasharray: 0.1 7;
+  stroke-linecap: round;
+}
+
+.route-card__summary {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4) var(--space-4);
+}
+.key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-5);
+}
+.key__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-2);
+}
+.key__num {
+  font: 700 var(--text-xl) / 1 var(--font-display);
+}
+.key__num--sm {
+  font-size: var(--text-lg);
+}
+.key__delta {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--booma-mist);
+}
+.route-card__headline {
+  font: 600 var(--text-md) / 1.35 var(--font-display);
+}
+.route-card__note {
+  font-size: var(--text-xs);
+  color: var(--booma-mist);
+}
+
+/* Indicator rows: label, value (word + meter), evidence tag, optional note. One line when there is room; when the card is
+   narrow (a phone) the tag moves up beside the label and the value drops to its own line (container query on the list). */
+.rows {
+  display: grid;
+  margin: 0;
+  border-top: 1px solid var(--booma-line);
+  container-type: inline-size;
+}
+.row {
+  display: grid;
+  grid-template-columns: 4.75rem minmax(0, 1fr) auto;
+  grid-template-areas:
+    'label main tag'
+    '. note note';
+  gap: var(--space-1) var(--space-3);
+  align-items: center;
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--booma-line);
+}
+.row__label {
+  grid-area: label;
+  font-size: var(--text-sm);
+  color: var(--booma-mist);
+}
+.row__main {
+  grid-area: main;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  min-width: 0;
+  margin: 0;
+}
+.row__tag {
+  grid-area: tag;
+  justify-self: end;
+  margin: 0;
+}
+.row__note {
+  grid-area: note;
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--booma-mist);
+}
+.row__text {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-weight: 600;
+}
+.row__text--warn {
+  color: var(--booma-warn); /* "Not verified": coral, a "!" icon and words */
+}
+@container (max-width: 21rem) {
+  .row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'label tag'
+      'main main'
+      'note note';
+  }
+}
+/* Rows that say what Booma does not know are prose, not figures: label and tag on one line, the words below. */
+.rows--facts .row {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'label tag'
+    'main main'
+    'note note';
+}
+.rows--facts .row--bare {
+  grid-template-areas:
+    'label tag'
+    'note note';
+}
+.rows--facts .row__label {
+  font-weight: 600;
+  color: var(--booma-white);
+}
+/* A five-step meter: filled squares against hollow ones. The word beside it says the same thing. */
+.meter {
+  display: inline-flex;
+  gap: 2px;
+}
+.meter__step {
+  width: 0.625rem;
+  height: 0.9375rem;
+  border: 1.5px solid var(--booma-line-control);
+}
+.meter__step--on {
+  background: var(--booma-white);
+  border-color: var(--booma-white);
+}
+
+/* "Why this route". It sits above the stretched label, so opening it never changes the choice. */
+.why {
+  position: relative;
+  z-index: 1;
+  border-top: 1px solid var(--booma-line-control);
+}
+.why__summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--target-min);
+  padding: var(--space-2) var(--space-4);
+  font: 600 var(--text-sm) / 1.2 var(--font-display);
+  list-style: none;
+  cursor: pointer;
+}
+.why__summary::-webkit-details-marker {
+  display: none;
+}
+.why__summary::before {
+  content: '';
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-right: var(--space-3);
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform var(--dur-fast) var(--ease);
+}
+.why[open] > .why__summary::before {
+  transform: rotate(45deg);
+}
+.why__body {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-2) var(--space-4) var(--space-4);
+}
+.why__title {
+  margin-bottom: var(--space-2);
+  font: 600 var(--text-xs) / 1.4 var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--booma-mist);
+}
+.why__list {
+  display: grid;
+  gap: var(--space-2);
+  list-style: none;
+}
+.why__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-1) var(--space-3);
+  font-size: var(--text-sm);
+}
+.why__text {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+.why__note {
+  font-size: var(--text-sm);
+  color: var(--booma-mist);
+}
+
+.absent {
+  display: grid;
+  gap: var(--space-2);
+}
+.absent__item {
+  padding: var(--space-3) var(--space-4);
+  border: 1px dashed var(--booma-line-control);
+  border-radius: var(--radius-1);
+  font-size: var(--text-sm);
+  color: var(--booma-mist);
+}
+.absent__item strong {
+  color: var(--booma-white);
+}
+.notice {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+  padding: var(--space-4);
+  border: 1px solid var(--booma-line-control);
+  border-radius: var(--radius-1);
+  background: var(--booma-surface);
+  font-size: var(--text-sm);
+  color: var(--booma-mist);
+}
+
+.error-panel {
+  display: grid;
+  gap: var(--space-4);
+  justify-items: start;
+  padding: var(--space-5);
+  border: 2px solid var(--booma-warn);
+  border-radius: var(--radius-2);
+  background: var(--booma-surface);
+}
+.error-panel__icon {
+  width: 2rem;
+  height: 2rem;
+  color: var(--booma-warn);
+}
+.error-panel__reason {
+  color: var(--booma-mist);
+}
+.error-panel__reason strong {
+  color: var(--booma-white);
+}
+
+/* ---- Data and limits dialog ---------------------------------------------------------------------------------------- */
+
+.dialog {
+  width: min(44rem, calc(100% - 2rem));
+  max-height: calc(100vh - 2rem);
+  max-height: calc(100svh - 2rem);
+  padding: 0;
+  border: 2px solid var(--booma-line-control);
+  border-radius: var(--radius-2);
+  background: var(--booma-obsidian);
+  color: var(--booma-white);
+}
+.dialog::backdrop {
+  background: var(--booma-obsidian);
+  opacity: 0.8;
+}
+.dialog__panel {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 2rem - 4px);
+  max-height: calc(100svh - 2rem - 4px);
+}
+.dialog__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--booma-line-strong);
+}
+.dialog__title {
+  font-size: var(--text-xl);
+}
+.dialog__body {
+  display: grid;
+  gap: var(--space-5);
+  align-content: start;
+  min-height: 0;
+  padding: var(--space-4);
+  overflow-y: auto;
+}
+.dialog__lead {
+  font-size: var(--text-lg);
+  color: var(--booma-mist);
+}
+.limits-section {
+  display: grid;
+  gap: var(--space-3);
+}
+.limits-section__title {
+  font: 700 var(--text-lg) / 1.2 var(--font-display);
+}
+.limits-section p {
+  max-width: var(--measure);
+}
+.limits-evidence {
+  display: grid;
+  margin: 0;
+  border-top: 1px solid var(--booma-line);
+}
+.limits-evidence__row {
+  display: grid;
+  gap: var(--space-1) var(--space-4);
+  align-items: start;
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--booma-line);
+}
+.limits-evidence__row dt {
+  justify-self: start;
+}
+.limits-evidence__row dd {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--booma-mist);
+}
+@media (min-width: 40rem) {
+  .limits-evidence__row {
+    grid-template-columns: 9.5rem minmax(0, 1fr);
+  }
+}
+.limits-list {
+  display: grid;
+  gap: var(--space-1);
+  padding-left: var(--space-5);
+  color: var(--booma-mist);
+}
+.limits-statements {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--booma-line-control);
+  border-radius: var(--radius-1);
+  background: var(--booma-surface);
+  list-style: none;
+  font-weight: 600;
+}
+
+/* ---- Windows high contrast: keep the shapes that carry state ----------------------------------------------------- */
+
+@media (forced-colors: active) {
+  .meter__step {
+    forced-color-adjust: none;
+    border-color: CanvasText;
+  }
+  .meter__step--on {
+    background: CanvasText;
+  }
+  .route-card[data-selected='true'] {
+    border-color: Highlight;
+  }
+  .switch,
+  .switch::before {
+    forced-color-adjust: none;
+  }
+  .switch {
+    border-color: CanvasText;
+    background: Canvas;
+  }
+  .switch::before {
+    background: CanvasText;
+  }
+  .switch-row[data-on='true'] .switch {
+    background: CanvasText;
+  }
+  .switch-row[data-on='true'] .switch::before {
+    background: Canvas;
+  }
+}
+
+/* ==========================================================================
+   P1: map layers (Compare), the simulated walk and the arrival summary.
+   Same house rules as above: tokens only, amber only for the selected route and the primary action.
+   ========================================================================== */
+
+/* ---- Map layers (Compare) ------------------------------------------------------------------------------------------- */
+.layers {
+  border: 1px solid var(--booma-line-control);
+  border-radius: var(--radius-2);
+  background: var(--booma-surface);
+}
+.layers__lead {
+  font-size: var(--text-sm);
+  color: var(--booma-mist);
+}
+.layers__set {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.layers .choice + .choice {
+  margin-top: 0;
+}
+.layers .choice__label {
+  flex-wrap: wrap;
+  padding: var(--space-2) var(--space-3);
+  gap: var(--space-2);
+  background: var(--booma-obsidian);
+}
+
+/* ---- Walk ----------------------------------------------------------------------------------------------------------- */
+
+/* The screen is a column: the simulation marker on top, then the map and panel. */
+.screen--walk {
+  display: flex;
+  flex-direction: column;
+}
+.walk {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.walk .split {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+/* "Simulation, not GPS": always in view. Narrow layouts scroll as a page, so the marker sticks to the top. */
+.simbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-2) var(--gutter);
+  background: var(--booma-obsidian);
+  border-bottom: 2px solid var(--booma-grey);
+}
+.simbar__text {
+  font: 600 var(--text-sm) / 1.35 var(--font-body);
+}
+
+.instr {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border: 2px solid var(--booma-white);
+  border-radius: var(--radius-2);
+  background: var(--booma-surface);
+}
+.instr__icon {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+.instr__main {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.instr__text {
+  font: 700 var(--text-xl) / 1.15 var(--font-display);
+  overflow-wrap: anywhere;
+}
+.instr__dist {
+  font: 600 var(--text-md) / 1.3 var(--font-display);
+  color: var(--booma-mist);
+}
+
+.progress-wrap {
+  display: grid;
+  gap: var(--space-2);
+}
+/* A native <progress>. White, not amber: the walk is not the selected route, it is the person's progress along it. */
+.progress {
+  display: block;
+  width: 100%;
+  height: 0.75rem;
+  border: 1px solid var(--booma-line-control);
+  border-radius: var(--radius-1);
+  background: var(--booma-obsidian);
+  overflow: hidden;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.progress::-webkit-progress-bar {
+  background: var(--booma-obsidian);
+}
+.progress::-webkit-progress-value {
+  background: var(--booma-white);
+}
+.progress::-moz-progress-bar {
+  background: var(--booma-white);
+}
+.progress__text {
+  font-size: var(--text-sm);
+  color: var(--booma-mist);
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+}
+.stat {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border: 1px solid var(--booma-line-control);
+  border-radius: var(--radius-1);
+}
+.stat__label {
+  font: 600 var(--text-xs) / 1.4 var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--booma-mist);
+}
+.stat__value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
+  font: 700 var(--text-lg) / 1.2 var(--font-display);
+}
+
+.cues {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: 1px dashed var(--booma-line-control);
+  border-radius: var(--radius-1);
+}
+.cues__title {
+  font: 600 var(--text-xs) / 1.4 var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--booma-mist);
+}
+.cues__live {
+  display: grid;
+  gap: var(--space-2);
+  min-height: 3.5rem;
+}
+.cues__placeholder {
+  font-size: var(--text-sm);
+  color: var(--booma-mist);
+}
+.cue__part {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-1) var(--space-3);
+  font-size: var(--text-sm);
+}
+.cue__text {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+
+/* The control bar. */
+.walkbar {
+  gap: var(--space-3);
+}
+.walkbar__controls {
+  display: grid;
+  gap: var(--space-3);
+}
+.speed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.speed__label {
+  font: 600 var(--text-xs) / 1.4 var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--booma-mist);
+}
+.speed__btn {
+  flex: 0 0 auto;
+  min-width: var(--target-min);
+  padding-inline: var(--space-3);
+}
+/* A pressed speed is shown by a white border and a filled look, never by colour alone: the word says which one. */
+.speed__btn[aria-pressed='true'] {
+  background: var(--booma-white);
+  color: var(--booma-obsidian);
+  border-color: var(--booma-white);
+}
+.walkbar__confirm,
+.walkbar__arrived {
+  display: grid;
+  gap: var(--space-2);
+}
+@media (min-width: 60rem) {
+  .screen--walk {
+    height: 100%;
+    overflow: hidden;
+  }
+  .simbar {
+    position: static;
+  }
+}
+
+/* ---- Arrive --------------------------------------------------------------------------------------------------------- */
+.arrive__summary,
+.arrive__gaveup,
+.feedback {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--booma-line-control);
+  border-radius: var(--radius-2);
+  background: var(--booma-surface);
+}
+.arrive__heading {
+  font: 600 var(--text-xs) / 1.4 var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--booma-mist);
+}
+.arrive__route {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.arrive__route-name {
+  font: 700 var(--text-lg) / 1.2 var(--font-display);
+}
+.arrive__line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.feedback__note {
+  font-size: var(--text-sm);
+  color: var(--booma-mist);
+}
+.feedback__saved {
+  min-height: 1.5rem;
+  font-size: var(--text-sm);
+  color: var(--booma-mist);
+}
+.question {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.question__legend {
+  margin-bottom: var(--space-2);
+  padding: 0;
+  font: 600 var(--text-md) / 1.3 var(--font-display);
+}
+.question__choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  gap: var(--space-2);
+}
+.question .choice + .choice {
+  margin-top: 0;
+}
+.arrive__actions {
+  margin-top: var(--space-2);
+}
+/* ---- P1 layout refinements for phones ------------------------------------------------------------------------------- */
+.walkbar__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+}
+.walkbar .actionbar__buttons > .btn {
+  flex: 1 1 5.5rem;
+  padding-inline: var(--space-2);
+  font-size: var(--text-sm);
+}
+@media (max-width: 29.99rem) {
+  .speed__label {
+    display: none; /* aria-hidden already: the group is named for assistive technology; "1x 2x 4x" reads as speed */
+  }
+}
+/* On a phone the map is shorter on the walk screen, so the instruction card is visible without scrolling. */
+@media (max-width: 59.99rem) {
+  .walk .split__map {
+    height: clamp(11rem, 27vh, 17rem);
+    height: clamp(11rem, 27svh, 17rem);
+  }
+}
+.question__choices {
+  grid-template-columns: repeat(auto-fit, minmax(6.25rem, 1fr));
+}
+.question .choice__label {
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+}

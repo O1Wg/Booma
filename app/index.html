@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Booma</title>
+  <meta name="description" content="Booma compares walking routes in Al Malaz, Riyadh and explains the trade-offs. The choice is yours. A prototype.">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#141414">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/map.css">
+</head>
+<body class="app">
+
+  <!-- Icon sprite, drawn once and reused through <use>. currentColor keeps every icon one colour and lets it follow the text.
+       The two owl paths are the exact paths of assets/img/booma-mark.svg and booma-icon.svg (a test compares them).
+       Icons never carry meaning alone: a word always sits beside them. -->
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="owl-mark" viewBox="0 0 64 64">
+      <path fill="currentColor" fill-rule="evenodd" d="M32 5C46.88 5 56 15.8 56 33.08C56 49.28 46.88 59 32 59C17.12 59 8 49.28 8 33.08C8 15.8 17.12 5 32 5ZM14.2 28a7.8 7.8 0 1 0 15.6 0a7.8 7.8 0 1 0-15.6 0ZM34.2 28a7.8 7.8 0 1 0 15.6 0a7.8 7.8 0 1 0-15.6 0ZM18.3 28a3.7 3.7 0 1 0 7.4 0a3.7 3.7 0 1 0-7.4 0ZM38.3 28a3.7 3.7 0 1 0 7.4 0a3.7 3.7 0 1 0-7.4 0ZM32 31L34.7 35.8L32 41L29.3 35.8Z"/>
+    </symbol>
+    <symbol id="owl-icon" viewBox="0 0 64 64">
+      <path fill="currentColor" fill-rule="evenodd" d="M32 5C46.88 5 56 15.8 56 33.08C56 49.28 46.88 59 32 59C17.12 59 8 49.28 8 33.08C8 15.8 17.12 5 32 5ZM13.2 27.5a8.8 8.8 0 1 0 17.6 0a8.8 8.8 0 1 0-17.6 0ZM33.2 27.5a8.8 8.8 0 1 0 17.6 0a8.8 8.8 0 1 0-17.6 0ZM18.2 27.5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0ZM38.2 27.5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0ZM32 32L35.4 38L32 44L28.6 38Z"/>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24">
+      <path d="M4.5 12.5L9.5 17.5L19.5 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter"/>
+    </symbol>
+    <symbol id="i-dash" viewBox="0 0 24 24">
+      <path d="M6 12H18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"/>
+    </symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24">
+      <path d="M12 4V14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="square"/>
+      <path d="M12 18.2V19.4" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="square"/>
+    </symbol>
+    <symbol id="i-match" viewBox="0 0 24 24">
+      <path d="M6 21V3" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"/>
+      <path d="M6 4H19L15.5 8.5L19 13H6Z" fill="currentColor"/>
+    </symbol>
+    <!-- Walk screen: turn arrows, arrival flag, pause and play. Each sits beside the instruction words. -->
+    <symbol id="i-straight" viewBox="0 0 24 24">
+      <path d="M12 21V5M6 11L12 5L18 11" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter"/>
+    </symbol>
+    <symbol id="i-turn-left" viewBox="0 0 24 24">
+      <path d="M18 21V10H7M11 6L7 10L11 14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter"/>
+    </symbol>
+    <symbol id="i-turn-right" viewBox="0 0 24 24">
+      <path d="M6 21V10H17M13 6L17 10L13 14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter"/>
+    </symbol>
+    <symbol id="i-uturn" viewBox="0 0 24 24">
+      <path d="M6 21V10Q6 5 11 5H13Q18 5 18 10V16M14 13L18 17L22 13" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter"/>
+    </symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24">
+      <path d="M6 21V3" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"/>
+      <path d="M6 4H19L15.5 8.5L19 13H6Z" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24">
+      <path d="M8 5V19M16 5V19" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="square"/>
+    </symbol>
+    <symbol id="i-play" viewBox="0 0 24 24">
+      <path d="M8 5L19 12L8 19Z" fill="currentColor"/>
+    </symbol>
+  </svg>
+
+  <a class="skip-link" href="#main" id="skip-link">Skip to content</a>
+
+  <header class="app-header">
+    <div class="app-header__bar">
+      <a class="brand" href="#/" aria-label="Booma, back to the start">
+        <svg class="brand__mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="#owl-icon"/></svg>
+        <span class="brand__word">Booma</span>
+        <span class="brand__ar" lang="ar" dir="rtl">بُومَة</span>
+      </a>
+      <nav class="app-nav" aria-label="Booma">
+        <a class="app-nav__item" href="../index.html">Identity</a>
+        <button class="app-nav__item" type="button" id="open-limits">Data and limits</button>
+      </nav>
+    </div>
+    <p class="strip">Prototype · Al Malaz, Riyadh · Street data © OpenStreetMap contributors (ODbL)</p>
+  </header>
+
+  <!-- A script error never leaves a blank page: it lands here, with a way out. -->
+  <div class="app-error" id="app-error" role="alert" hidden>
+    <svg class="icon app-error__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-warn"/></svg>
+    <p class="app-error__text" id="app-error-text">Something went wrong. Reload to start again.</p>
+    <div class="app-error__actions">
+      <button class="btn btn--primary" type="button" id="app-error-reload">Reload</button>
+      <button class="btn btn--secondary" type="button" id="app-error-dismiss">Dismiss</button>
+    </div>
+  </div>
+
+  <!-- The router adds one <section> per screen here; only the active one is visible. -->
+  <main id="main" class="app-main" tabindex="-1">
+    <noscript>
+      <p class="noscript">Booma needs JavaScript to compare routes. The <a href="../index.html">identity site</a> works without it.</p>
+    </noscript>
+  </main>
+
+  <!-- Polite announcements for assistive technology: screen changes, selections. -->
+  <p class="sr-only" id="announcer" role="status"></p>
+
+  <!-- "Data and limits": a native dialog, filled from the engine's own data when it opens. -->
+  <dialog class="dialog" id="limits" aria-labelledby="limits-title">
+    <div class="dialog__panel">
+      <div class="dialog__head">
+        <h2 class="dialog__title" id="limits-title">Data and limits</h2>
+        <button class="btn btn--secondary dialog__close" type="button" id="limits-close">Close</button>
+      </div>
+      <div class="dialog__body" id="limits-body"></div>
+    </div>
+  </dialog>
+
+  <!-- Classic scripts, in dependency order. The core engine first (the authoritative list is the Browser load order in
+       docs/ARCHITECTURE.md), then the map, then the UI. No inline scripts. -->
+  <script src="data/graph.js"></script>
+  <script src="js/core/constants.js"></script>
+  <script src="js/core/geo.js"></script>
+  <script src="js/core/places.js"></script>
+  <script src="js/core/graph.js"></script>
+  <script src="js/core/frontier.js"></script>
+  <script src="js/core/indicators.js"></script>
+  <script src="js/core/roles.js"></script>
+  <script src="js/core/routes.js"></script>
+  <script src="js/core/explain.js"></script>
+  <script src="js/core/recommend.js"></script>
+  <script src="js/core/engine.js"></script>
+  <script src="js/ui/map-math.js"></script>
+  <script src="js/ui/map.js"></script>
+  <script src="js/ui/copy.js"></script>
+  <script src="js/ui/dom.js"></script>
+  <script src="js/ui/state.js"></script>
+  <script src="js/ui/viewmodel.js"></script>
+  <script src="js/ui/walk-model.js"></script>
+  <script src="js/ui/feedback.js"></script>
+  <script src="js/ui/screens/limits.js"></script>
+  <script src="js/ui/screens/welcome.js"></script>
+  <script src="js/ui/screens/plan.js"></script>
+  <script src="js/ui/screens/preferences.js"></script>
+  <script src="js/ui/screens/compare.js"></script>
+  <script src="js/ui/screens/walk.js"></script>
+  <script src="js/ui/screens/arrive.js"></script>
+  <script src="js/ui/app.js"></script>
+</body>
+</html>
