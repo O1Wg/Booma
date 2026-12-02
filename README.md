@@ -10,6 +10,10 @@ labels every number as a street fact, an estimate, or something nobody knows.
 > measurements. The "walk" is a **simulation**, not GPS. Nothing here has been tested with users or checked on the ground,
 > and Booma cannot say any route is safe. Do not rely on it to walk anywhere.
 
+![The Booma app: the demo journey from Al Malaz Metro Station to Malaz Zoo. Two preferences are switched on, three routes are compared, a route other than the recommended one is chosen, a map layer is shown, the simulated walk runs at 4x, and the journey ends with the optional feedback.](docs/demo.gif)
+
+*A real run of the real app, not a mock-up. The marker in the walk is a simulation, not GPS; crowd, noise and greenery are simulated estimates.*
+
 Two parts, one repository, no backend, no accounts, no network at run time:
 
 | | |
@@ -28,10 +32,21 @@ npm start          # http://localhost:5757/  (identity site)   http://localhost:
 npm test           # 363 tests, Node's built-in runner
 npm run build:data # rebuild app/data/graph.js from the saved OpenStreetMap extract (offline, deterministic)
 node scripts/report-trips.mjs   # print the real numbers of every supported trip
+npm run demo:gif   # re-record docs/demo.gif and docs/identity.gif from the real pages (needs Chrome or Edge)
 ```
+
+`npm run demo:gif` drives a headless Chrome through the actual app and encodes the screenshots with a small encoder of
+its own (`scripts/lib/gif.mjs`, tested against an independent decoder). It uses a fresh browser profile, so none of your own
+data is involved. Committing a new recording adds about 2 MB to the repository history, so re-record sparingly.
 
 Another port: `$env:PORT=8080; npm start`. Tested in Chromium only (Chrome and the Claude desktop browser pane); Firefox
 and Safari have not been tried.
+
+![The identity site: the hero map draws itself once (the dashed and dotted alternatives, then the amber route, then the owl pin), followed by the logo, colour, type and voice sections.](docs/identity.gif)
+
+**Motion** is deliberately small. The identity site's hero map draws itself once, and app screens fade in briefly. Nothing
+loops, and all of it is switched off for anyone whose system asks for reduced motion (a test enforces this for the site
+and app stylesheets). The map's only continuous motion is the simulated walk, which the person starts and can pause.
 
 ## The demo journey
 

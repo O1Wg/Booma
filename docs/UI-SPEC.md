@@ -218,3 +218,8 @@ Everything in sections 1-9 exists. The differences, all deliberate:
   saving worked. It stays on the device, is not exported, and is never field evidence.
 - **Shared pieces:** `Booma.UI.Parts` (rows and lists) is exported by `screens/compare.js` and reused by `screens/arrive.js`.
 - **Not built:** a Walk-screen setting to stop following the walker; an export of the feedback; the Arabic interface.
+- **Motion.** The brief warns against distracting animation, so it is narrow and enforced by tests: `animation` and `@keyframes`
+  may exist only inside `@media (prefers-reduced-motion: no-preference)`, nothing loops, and every sequence ends within 4 s. There are two
+  uses: the identity site's hero map draws itself once (alternatives, then the amber route, then the pin), and an app screen fades in for
+  about 240 ms when it is shown. Under reduced motion the page is simply its final state.
+- **Demo GIFs.** `docs/demo.gif` and `docs/identity.gif` are recorded from the real pages by `npm run demo:gif`.
