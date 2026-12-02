@@ -1548,3 +1548,17 @@ body.app {
   gap: var(--space-2);
   padding: var(--space-2) var(--space-3);
 }
+/* ---- Motion: a short fade when a screen is shown (a change of state). Off under prefers-reduced-motion. ---- */
+@media (prefers-reduced-motion: no-preference) {
+  .screen:not([hidden]) {
+    animation: screen-in var(--dur-med) var(--ease) both;
+  }
+  @keyframes screen-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}

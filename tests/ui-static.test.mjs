@@ -673,10 +673,54 @@ test('squared corners: no radius above 4px, no round shapes made with border-rad
   assert.match(tokensCss, /--radius-2:\s*4px/)
 })
 
-test('no decorative motion: no keyframes or animation; transitions use the duration tokens, which are zero under reduced motion', () => {
+/**
+ * Motion rule (the brief warns against distracting animation, so it is narrow): `animation` and `@keyframes` may exist ONLY inside
+ * `@media (prefers-reduced-motion: no-preference) { ... }`, so anyone who asked for less motion gets the static final state. Inside
+ * those blocks nothing loops, every sequence is over within 4 s (delay + duration), and every animation name has its keyframes.
+ */
+function checkMotion(css, label) {
+  const blocks = []
+  let rest = ''
+  let last = 0
+  const re = /@media\s*\(\s*prefers-reduced-motion\s*:\s*no-preference\s*\)\s*\{/g
+  let m
+  while ((m = re.exec(css))) {
+    let depth = 1
+    let j = re.lastIndex
+    while (j < css.length && depth > 0) {
+      if (css[j] === '{') depth++
+      else if (css[j] === '}') depth--
+      j++
+    }
+    rest += css.slice(last, m.index)
+    blocks.push(css.slice(re.lastIndex, j - 1))
+    last = j
+    re.lastIndex = j
+  }
+  rest += css.slice(last)
+  assert.ok(!/@keyframes|animation\s*:|animation-name/.test(rest), `${label}: animation outside a prefers-reduced-motion: no-preference block`)
+  const names = new Set()
+  const used = []
+  for (const block of blocks) {
+    assert.ok(!/infinite/.test(block), `${label}: nothing loops`)
+    for (const k of block.matchAll(/@keyframes\s+([\w-]+)/g)) names.add(k[1])
+    for (const a of block.matchAll(/animation\s*:\s*([^;}]+)/g)) {
+      const value = a[1]
+      used.push(value.trim().split(/\s+/)[0])
+      const ms = [...value.matchAll(/(\d+(?:\.\d+)?)ms/g)].map((x) => parseFloat(x[1])).reduce((s, x) => s + x, 0) + (/var\(--dur-med\)/.test(value) ? 240 : 0) + (/var\(--dur-fast\)/.test(value) ? 120 : 0)
+      assert.ok(ms <= 4000, `${label}: "${value.trim()}" runs ${ms} ms (delay + duration), more than 4 s`)
+    }
+  }
+  for (const name of used) assert.ok(names.has(name), `${label}: animation "${name}" has no @keyframes`)
+  return { blocks, used }
+}
+
+test('motion: only a short one-shot fade when a screen is shown, and only when allowed; transitions use the duration tokens, which are zero under reduced motion', () => {
+  const screenMotion = checkMotion(stripCssComments(src('css/app.css')), 'css/app.css')
+  assert.deepEqual(screenMotion.used, ['screen-in'], 'the app animates one thing: a screen appearing')
   for (const rel of cssFiles) {
     const css = stripCssComments(src(rel))
-    assert.ok(!/@keyframes|animation\s*:|animation-name/.test(css), `${rel} animates`)
+    checkMotion(css, rel)
     for (const m of css.matchAll(/transition\s*:\s*([^;}]+)/g)) assert.ok(/var\(--dur-(?:fast|med)\)/.test(m[1]), `${rel}: transition ${m[1]} must use a duration token`)
   }
   assert.match(tokensCss, /@media \(prefers-reduced-motion: reduce\)[\s\S]*--dur-fast:\s*0ms/)

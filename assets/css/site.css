@@ -1739,3 +1739,51 @@ code {
     color: CanvasText;
   }
 }
+
+/* ---- Motion: one short, one-shot sequence on the hero map, and only for visitors who have not asked for less motion ---- */
+/* Purpose, not decoration: it shows what the product does. The alternatives appear, the amber route is drawn from the start ring
+   to the pin, the pin lands. Nothing loops. Under prefers-reduced-motion (the kernel in base.css) the page is simply the final state. */
+@media (prefers-reduced-motion: no-preference) {
+  .map__origin {
+    animation: map-fade var(--dur-med) var(--ease) 100ms both;
+  }
+  .map__casing--alt,
+  .map__alt {
+    animation: map-fade 600ms var(--ease) 300ms both;
+  }
+  .map__route,
+  .map__casing:not(.map__casing--alt) {
+    stroke-dasharray: 1; /* with pathLength="1" in the markup, one dash is the whole route */
+    stroke-dashoffset: 1;
+    animation: map-draw 1600ms var(--ease) 900ms forwards;
+  }
+  .map__pin,
+  .map__pin-owl {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: map-land 450ms var(--ease) 2300ms both;
+  }
+  @keyframes map-fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes map-draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes map-land {
+    from {
+      opacity: 0;
+      transform: translateY(-14px) scale(0.7);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
