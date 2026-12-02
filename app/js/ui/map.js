@@ -897,8 +897,18 @@
     /** Everything in the unscaled screen layer is positioned from the current view here, once per frame. */
     function layoutScreen() {
       layoutPins() // first: the route chips must keep clear of the pins and their labels
+      layoutLegendObstacle() // and of the layer legend, which covers part of a small map
       layoutRouteLabels()
       layoutWalker()
+    }
+
+    /** The legend is an obstacle like a pin: a chip that would sit under it slides to a clear stretch of its own line. */
+    function layoutLegendObstacle() {
+      if (!legendEl || !legendEl.parentNode) return
+      var lr = legendEl.getBoundingClientRect()
+      var sr = svg.getBoundingClientRect()
+      if (lr.width < 1 || lr.height < 1) return
+      pinObstacles.push({ x: lr.left - sr.left, y: lr.top - sr.top, w: lr.width, h: lr.height, weight: 8 })
     }
 
     /* ---------------- layers: recolour the streets by ESTIMATED band.
