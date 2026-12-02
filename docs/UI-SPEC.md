@@ -195,3 +195,26 @@ touch targets ≥ 44px; 360px layout without horizontal scroll.
 `app/js/ui/screens/*.js` (one per screen), `app/js/ui/copy.js` (all approved strings, so tests can scan them),
 `app/js/ui/dom.js` (tiny `h()` element helper). Tests: `tests/ui-*.test.mjs` for pure UI logic (state reducers, copy rules,
 view-model builders) and a static scan for forbidden phrases/external URLs.
+
+## 10. What was built, and where it differs from the plan above
+
+Everything in sections 1-9 exists. The differences, all deliberate:
+
+- **Neutral state** (section 3): no route is pre-selected and nothing is recommended; the map draws every route with equal
+  footing. In the personalised state the recommended route is pre-selected, and a manual choice is never overridden.
+- **Arrive needs a finished walk.** The guard (`state.js`) sends `#/arrive` to Compare, with the visible note "Walk the route
+  first.", unless the simulated walk reached the end, so "Journey complete." is never shown for a journey that did not happen.
+  Redirect notices are shown on Compare as well as announced.
+- **Layers** are a collapsed `<details>` in the Compare panel holding a native radio group (None, Crowds, Noise, Greenery;
+  each estimate tagged Estimate), not an overlay on the map. The map draws the layer by line **width** and tone, never amber,
+  with a legend (words, Estimate tag, source sentence) that route chips treat as an obstacle.
+- **Walk.** The marker is white (amber stays the selected route), the walked part is dimmed, the camera follows it. Controls:
+  Pause or Resume, speed 1x / 2x / 4x (about 40 s at 1x), Skip to arrival, and Exit simulation, which asks first and pauses the
+  simulation while it asks. It stays on the Walk screen at the end and offers "See the journey summary" (focus moves there) instead of
+  jumping away. Progress is a native `<progress>`. Cues come from the route's own segments (a named park, a main road, residential
+  streets, a service road or footpath), at least 150 m long and 500 m apart, each part carrying its evidence status.
+- **Feedback** is two questions in a native radio group, saved to `localStorage` key `booma.feedback.v1` as
+  `{ v, simulated: true, savedAt, originId, destinationId, routeRole, prefs, expectation, again }`; the screen says whether
+  saving worked. It stays on the device, is not exported, and is never field evidence.
+- **Shared pieces:** `Booma.UI.Parts` (rows and lists) is exported by `screens/compare.js` and reused by `screens/arrive.js`.
+- **Not built:** a Walk-screen setting to stop following the walker; an export of the feedback; the Arabic interface.

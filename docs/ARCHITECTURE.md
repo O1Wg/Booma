@@ -224,9 +224,10 @@ Flow: Welcome → Plan → Preferences → Compare → (Explore layers) → Walk
   switches + shade shown as *Unavailable*); Compare (distinct routes only, any route selectable, neutral state when no
   preferences, reasons + compromises, status tag on every number); high contrast, responsive, keyboard-operable;
   empty/error states.
-- **P1** (only after P0 works): layers (crowds/noise/greenery) with legend + status label, default clean map; simulated
+- **P1** (built after P0 worked): layers (crowds/noise/greenery) with legend + status label, default clean map; simulated
   walk with sparse environmental cues, a persistent "Simulation — not GPS" marker and an exit; arrival summary +
-  optional feedback worded for a *simulated* journey (never field evidence); keyboard and mobile pass.
+  optional feedback worded for a *simulated* journey (never field evidence); keyboard and mobile pass. See
+  [`UI-SPEC.md`](./UI-SPEC.md) section 10 for what was built and where it differs from the plan.
 - The map is an offline **schematic** drawn from the street graph (SVG; pan/zoom/keyboard), not tiles. Attribution:
   "© OpenStreetMap contributors (ODbL)".
 
