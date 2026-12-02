@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node scripts/serve.mjs",
     "test": "node --test",
-    "build:data": "node scripts/build-graph.mjs"
+    "build:data": "node scripts/build-graph.mjs",
+    "demo:gif": "node scripts/make-demo-gif.mjs"
   },
   "engines": {
     "node": ">=20"
