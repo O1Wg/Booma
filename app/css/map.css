@@ -1,0 +1,354 @@
+/*
+ * Booma.Map styles (app/js/ui/map.js). Load after tokens.css and base.css.
+ *
+ * PAINT lives here, GEOMETRY lives in the scripts: every colour below is a token from tokens.css (no literal colours),
+ * while line widths of routes/bands and pin sizes are set by map.js from the tables in map-math.js, so the two cannot drift.
+ *
+ * Rules this file keeps (docs/UI-SPEC.md sections 4 and 6):
+ *   - Obsidian canvas, thin grey streets, main roads a little thicker and lighter.
+ *   - Amber appears ONLY in the selected-route rules (".is-selected"): never on streets, pins, buttons, focus or the legend.
+ *   - Squared corners (<= 4px), no gradients, no glow, no decorative animation.
+ *   - State is never colour alone: selected = amber + thicker line + a check mark in the chip; layers = width as well as tone.
+ *   - Visible focus everywhere, 44px targets, readable at 360px.
+ */
+
+/* ---- the container ------------------------------------------------------------------------------------------------ */
+.booma-map {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 14rem; /* a container with no height of its own still shows a usable map */
+  overflow: hidden;
+  background: var(--booma-obsidian);
+  color: var(--booma-white);
+  cursor: grab;
+  touch-action: none; /* a finger drag pans the map instead of scrolling the page; pinch is handled in script */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.booma-map.is-dragging {
+  cursor: grabbing;
+}
+/* Inset ring: an outer outline would be clipped by overflow: hidden parents. */
+.booma-map:focus-visible {
+  outline: 3px solid var(--booma-white);
+  outline-offset: -3px;
+  border-radius: 0;
+}
+
+.booma-map__svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  /* The map is drawn in its own palette on purpose; forced-colours users still get system colours on the HTML controls. */
+  forced-color-adjust: none;
+}
+
+/* ---- the street network (world layer) ------------------------------------------------------------------------------ */
+.bm-world path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke; /* widths stay constant in screen pixels while the world group is scaled */
+}
+.bm-base path,
+.bm-overlay path,
+.bm-trail path {
+  pointer-events: none; /* streets are never targets: nothing to hit-test, and drags always reach the container */
+}
+/* Thin streets use butt caps: on a 1px line a round cap is invisible, but ~3,000 of them cost about a quarter of every frame. */
+.bm-street--minor {
+  stroke: var(--booma-grey);
+  stroke-width: 0.8px;
+  stroke-linecap: butt;
+}
+.bm-street--local {
+  stroke: var(--booma-grey);
+  stroke-width: 1px;
+  stroke-linecap: butt;
+}
+.bm-street--major {
+  stroke: var(--booma-street-major);
+  stroke-width: 2px; /* round caps stay here: 2px segments meet end to end at junctions and the caps hide the seams */
+}
+/* Level of detail (MapMath.showMinorStreets): far out, service roads and footpaths are clutter and the costliest part to draw. */
+.bm-lod-far .bm-street--minor {
+  display: none;
+}
+
+.bm-hidden {
+  display: none;
+}
+
+/* ---- routes (world layer) ------------------------------------------------------------------------------------------ */
+/* Widths and dash patterns are set by map.js from MapMath.routeStyle: Fastest solid, Balanced dashed, Quietest dotted. */
+.bm-route__casing {
+  stroke: var(--booma-obsidian); /* separates every line from the streets (and from other routes) */
+}
+.bm-route__line {
+  stroke: var(--booma-white);
+  stroke-opacity: 0.9;
+}
+/* Amber is for the selected route and nothing else. */
+.bm-route__line.is-selected {
+  stroke: var(--booma-amber);
+  stroke-opacity: 1;
+}
+.bm-route__hit {
+  stroke: transparent; /* a ~16px invisible stroke: easy to click or tap */
+  pointer-events: stroke;
+  cursor: pointer;
+}
+
+/* ---- route chips (screen layer): [swatch or check] ROLE 38 min ------------------------------------------------------ */
+.bm-rlabel {
+  cursor: pointer;
+  outline: none; /* focus is drawn by .bm-rlabel__focus: browsers do not agree on outlines for SVG groups */
+}
+.bm-rlabel__hit {
+  fill: transparent; /* at least 44px tall, whatever the chip looks like */
+}
+.bm-rlabel__box {
+  fill: var(--booma-mist);
+  stroke: var(--booma-obsidian);
+  stroke-width: 1.5px;
+}
+.bm-rlabel__text {
+  font: 600 0.75rem / 1 var(--font-body);
+  fill: var(--booma-obsidian); /* 9:1 on mist, 11:1 on amber */
+}
+.bm-rlabel__role {
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+.bm-rlabel__swatch {
+  stroke: var(--booma-obsidian);
+  stroke-width: 2.5px;
+  stroke-linecap: round;
+}
+.bm-rlabel__check {
+  fill: none;
+  stroke: var(--booma-obsidian);
+  stroke-width: 2.5px;
+  stroke-linecap: square;
+}
+/* The pattern swatch says which line this chip names; the check says which route is selected. Neither is colour. */
+.bm-rlabel:not(.is-selected) .bm-rlabel__check,
+.bm-rlabel.is-selected .bm-rlabel__swatch {
+  display: none;
+}
+.bm-rlabel.is-selected .bm-rlabel__box {
+  fill: var(--booma-amber);
+}
+.bm-rlabel__focus {
+  display: none;
+  fill: none;
+  stroke: var(--booma-white);
+  stroke-width: 3px;
+}
+.bm-rlabel:focus-visible .bm-rlabel__focus {
+  display: block;
+}
+
+/* ---- pins (screen layer: constant size) --------------------------------------------------------------------------- */
+/* Shape carries the role, not colour: origin = filled circle, destination = filled square, other places = hollow ring. */
+.bm-pin {
+  cursor: pointer;
+  outline: none; /* focus is drawn by .bm-pin__focus below: browsers do not agree on outlines for SVG groups */
+}
+.bm-pin__hit {
+  fill: transparent; /* an invisible 44px target round the glyph */
+}
+.bm-pin__glyph--origin,
+.bm-pin__glyph--destination {
+  fill: var(--booma-white);
+  stroke: var(--booma-obsidian);
+  stroke-width: 3px;
+  paint-order: stroke; /* the fill covers the inner half of the stroke, leaving a clean obsidian outline outside the shape */
+}
+.bm-pin__ringcase {
+  fill: none;
+  stroke: var(--booma-obsidian);
+  stroke-width: 2px;
+}
+.bm-pin__ring {
+  fill: var(--booma-obsidian);
+  stroke: var(--booma-white);
+  stroke-width: 2px;
+}
+.bm-pin:not(.is-origin) .bm-pin__glyph--origin,
+.bm-pin:not(.is-destination) .bm-pin__glyph--destination,
+.bm-pin:not(.is-other) .bm-pin__glyph--other {
+  display: none;
+}
+.bm-pin__label {
+  font: 600 0.8125rem / 1 var(--font-body);
+  fill: var(--booma-white);
+  stroke: var(--booma-obsidian); /* the halo: legible over any street */
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+.bm-pin.is-origin .bm-pin__label,
+.bm-pin.is-destination .bm-pin__label {
+  font-weight: 700;
+}
+.bm-pin__focus {
+  display: none;
+  fill: none;
+  stroke: var(--booma-white);
+  stroke-width: 3px;
+}
+.bm-pin:focus-visible .bm-pin__focus {
+  display: block;
+}
+
+/* ---- buttons, attribution and hidden text (HTML overlays) ----------------------------------------------------------- */
+.booma-map__controls {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.booma-map__btn {
+  display: grid;
+  place-items: center;
+  width: var(--target-min);
+  height: var(--target-min);
+  padding: 0;
+  background: var(--booma-obsidian); /* solid: the buttons stay readable over any street */
+  color: var(--booma-white);
+  border: 1px solid var(--booma-line-control);
+  border-radius: var(--radius-2);
+  cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease);
+}
+.booma-map__btn:hover {
+  border-color: var(--booma-white);
+}
+.booma-map__btn svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: square;
+}
+
+.booma-map__attribution {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  margin: 0;
+  padding: 0.125rem 0.5rem;
+  background: var(--booma-obsidian);
+  color: var(--booma-mist);
+  font: 400 var(--text-xs) / 1.4 var(--font-body);
+  pointer-events: none;
+}
+
+/* Screen-reader-only text that does not depend on base.css being present. */
+.booma-map__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---- layers (P1): ESTIMATED bands, told apart by line WIDTH as well as tone; never amber (amber means "selected") -------- */
+.bm-base.bm-dim path {
+  stroke-opacity: 0.25; /* the streets step back so the layer reads; they are still there */
+}
+.bm-band--low {
+  stroke: var(--booma-grey);
+}
+.bm-band--moderate {
+  stroke: var(--booma-mist);
+}
+.bm-band--high {
+  stroke: var(--booma-white);
+}
+
+.booma-map__legend {
+  position: absolute;
+  left: 0.5rem;
+  bottom: 1.75rem; /* above the attribution line */
+  z-index: 1;
+  display: grid;
+  gap: 0.375rem;
+  max-width: min(24rem, calc(100% - 4.5rem)); /* leaves the zoom buttons free on a phone */
+  padding: 0.5rem 0.625rem;
+  background: var(--booma-obsidian);
+  border: 1px solid var(--booma-line-control);
+  border-radius: var(--radius-2);
+  color: var(--booma-white);
+  font: 400 var(--text-xs) / 1.4 var(--font-body);
+  cursor: default;
+}
+.booma-map__legend-title {
+  margin: 0;
+  font: 700 var(--text-sm) / 1.2 var(--font-display);
+}
+.booma-map__legend-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.booma-map__legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+.booma-map__legend-sample .bm-band {
+  fill: none;
+  stroke-linecap: round;
+}
+.booma-map__legend-word {
+  font-weight: 600;
+}
+.booma-map__legend-source {
+  margin: 0;
+  color: var(--booma-mist);
+}
+.booma-map__legend-source .tag {
+  margin-right: 0.25rem;
+}
+
+/* ---- the simulated walker and the stretch already walked (P1) ------------------------------------------------------- */
+/* Nothing here animates. The walker is drawn in white with an obsidian ring: amber stays the colour of the selected route. */
+.bm-walker__soft {
+  fill: var(--booma-white);
+  fill-opacity: 0.18;
+}
+.bm-walker__ring {
+  fill: var(--booma-obsidian);
+  stroke: var(--booma-white);
+  stroke-width: 2px;
+}
+.bm-walker__dot {
+  fill: var(--booma-white);
+}
+/* The walked part of the route is dimmed (an obsidian wash over the amber) with a thin mist line down the middle. */
+.bm-trail__case {
+  stroke: var(--booma-obsidian);
+  stroke-opacity: 0.7;
+  stroke-width: 8px;
+}
+.bm-trail__line {
+  stroke: var(--booma-mist);
+  stroke-width: 2px;
+}
